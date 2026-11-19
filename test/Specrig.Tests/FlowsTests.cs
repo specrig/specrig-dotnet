@@ -30,7 +30,7 @@ public class FlowsTests
 
     [Fact]
     public void The_record_says_first_that_it_is_specrigs() =>
-        Assert.Equal(["specrig: flows/1", "service: shop"], Flows.Encode(Flows.Build("shop", [])).Split('\n')[2..4]);
+        Assert.Equal(["specrig: flows/2", "service: shop"], Flows.Encode(Flows.Build("shop", [])).Split('\n')[2..4]);
 
     [Fact]
     public void Cases_that_sent_the_same_share_a_branch_and_a_refusal_is_a_branch_of_its_own()

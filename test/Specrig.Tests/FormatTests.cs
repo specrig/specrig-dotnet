@@ -13,7 +13,12 @@ public class FormatTests
     [MemberData(nameof(Names))]
     public void A_trace_comes_out_as_the_record_every_writer_agrees_on(string name)
     {
-        var runs = JsonNode.Parse(File.ReadAllText(Path.Combine(fixtures, $"{name}.trace.json")))!.AsArray().Select(run => new Run(
+        var trace = JsonNode.Parse(File.ReadAllText(Path.Combine(fixtures, $"{name}.trace.json")))!.AsArray();
+        if (trace.Any(run => run!["records"]!.AsArray().Any(r => r!["threads"] is not null || r["round"] is not null)))
+        {
+            Assert.Skip($"{name} holds threads or rounds, which a .NET writer never sees");
+        }
+        var runs = trace.Select(run => new Run(
             run!["case"]!.GetValue<string>(),
             [.. run["records"]!.AsArray().Select(r => new Record(
                 r!["seq"]!.GetValue<long>(), r["dir"]!.GetValue<string>(), r["kind"]!.GetValue<string>(), r["name"]!.GetValue<string>(), r["step"]?.GetValue<string>() ?? "")

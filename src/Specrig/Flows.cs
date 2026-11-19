@@ -8,7 +8,7 @@ public sealed record Run(string Case, IReadOnlyList<Record> Records);
 
 public static class Flows
 {
-    public const string Format = "flows/1";
+    public const string Format = "flows/2";
 
     const string Header =
         "# Generated from the component suite by specrig: every whole run rewrites the\n" +
