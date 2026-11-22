@@ -54,7 +54,7 @@ anyone reads as one. The names, as the two existing writers produce them:
 | an event | `contracts.updated` | the routing key of `Publish` and `QueueBind` | the routing key of `BasicPublishAsync` and `QueueBindAsync` — see [the first bus](#the-first-bus-rabbitmqclient) |
 | a command | `media:sweep-otp` | `Command.Name()` | a job's name in its scheduler, else its type's; a command's verb |
 | an HTTP refusal | `HTTP 404 order_not_found` | status and the body's `type` | status and `ProblemDetails.Type`, dropped when it is a URI: ASP.NET's defaults are links to the RFC |
-| a gRPC refusal | `NotFound order_not_found` | code and the failure's type, or `ErrorInfo.Reason` of domain `gorib_app_error_v1`, lowercased | `StatusCode` and `ErrorInfo.Reason` from the rich status, lowercased |
+| a gRPC refusal | `NotFound order_not_found` | code and the failure's type, or `ErrorInfo.Reason` of domain `ribora_app_error_v1`, lowercased | `StatusCode` and `ErrorInfo.Reason` from the rich status, lowercased |
 | a record's message | `http GET /orders/{id}` | `kind + " " + name` | the same |
 
 The YAML itself has to match byte for byte too — key order, indentation, quoting,
