@@ -38,12 +38,18 @@ public static class Flows
     {
         public List<string>? Sends { get; set; }
         public SortedDictionary<string, List<string>>? Sent { get; set; }
+        public string? Answered { get; set; }
         public string? Refused { get; set; }
         public string? Description { get; set; }
         public List<string> Cases { get; set; } = [];
 
         internal string AnchorIn(Input input) =>
-            $"{input.Message} -> {string.Join(", ", Sends ?? [])}" + (Refused is null ? "" : $" (refused {Refused})");
+            $"{input.Message} -> {string.Join(", ", Sends ?? [])}" + (Refused, Answered) switch
+            {
+                (not null, _) => $" (refused {Refused})",
+                (null, not null) => $" (answered {Answered})",
+                _ => "",
+            };
     }
 
     public sealed class Output
@@ -62,7 +68,7 @@ public static class Flows
     public static Doc Build(string service, IEnumerable<Run> runs)
     {
         var inputs = new SortedDictionary<string, Input>(StringComparer.Ordinal);
-        var branches = new Dictionary<string, Dictionary<(string Sends, string Refusal), Branch>>();
+        var branches = new Dictionary<string, Dictionary<(string Sends, string Answer, string Refusal), Branch>>();
         var fields = new Dictionary<string, SortedSet<string>>();
         var outputs = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
         var received = new Dictionary<Branch, Shape>();
@@ -108,13 +114,14 @@ public static class Flows
             {
                 var r = records[i];
                 var message = $"{r.Kind} {r.Name}";
-                var key = (string.Join("\n", Passes(sends)), r.Error ?? "");
+                var key = (Sends: string.Join("\n", Passes(sends)), Answer: r.Answered ?? "", Refusal: r.Error ?? "");
                 if (!branches[message].TryGetValue(key, out var branch))
                 {
                     branch = new Branch
                     {
-                        Sends = key.Item1 == "" ? null : [.. key.Item1.Split('\n')],
-                        Refused = key.Item2 == "" ? null : key.Item2,
+                        Sends = key.Sends == "" ? null : [.. key.Sends.Split('\n')],
+                        Answered = key.Answer == "" ? null : key.Answer,
+                        Refused = key.Refusal == "" ? null : key.Refusal,
                     };
                     branches[message][key] = branch;
                     received[branch] = new Shape();
@@ -324,6 +331,7 @@ public static class Flows
                     {
                         { "sends", branch.Sends },
                         { "sent", Lists(branch.Sent) },
+                        { "answered", branch.Answered },
                         { "refused", branch.Refused },
                         { "description", branch.Description },
                         { "cases", branch.Cases },

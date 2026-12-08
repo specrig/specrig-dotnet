@@ -6,6 +6,7 @@ public sealed record Record(long Seq, string Dir, string Kind, string Name, stri
 {
     public JsonNode? Request { get; init; }
     public string? Error { get; init; }
+    public string? Answered { get; init; }
 }
 
 public readonly record struct Call(long Seq, string Step);
@@ -52,13 +53,13 @@ public sealed class Trace
         }
     }
 
-    public void End(Call call, string dir, string kind, string name, JsonNode? request = null, string? error = null)
+    public void End(Call call, string dir, string kind, string name, JsonNode? request = null, string? error = null, string? answered = null)
     {
         lock (gate)
         {
             busy--;
             lastActivity = Environment.TickCount64;
-            records.Add(new Record(call.Seq, dir, kind, name, call.Step) { Request = request, Error = error });
+            records.Add(new Record(call.Seq, dir, kind, name, call.Step) { Request = request, Error = error, Answered = answered });
         }
     }
 

@@ -65,6 +65,7 @@ inputs:
         sent:
           http GET /invoices/{orderId}:
             - order
+        answered: HTTP 200
         cases:
           - "orders.feature: The customer sees what is left to pay"
       - refused: HTTP 404 order_not_found
@@ -93,7 +94,7 @@ sets up and a `Then` reads is not one. What left the service after an input, unt
 the next input, is what it **sends**.
 
 A **branch** is the cases that, having received the input, sent the same messages in
-the same order, or were refused the same way. A block sent again straight after
+the same order and were answered or refused the same way. A block sent again straight after
 itself is one pass of a loop, so the number of items a case had does not split its
 branch.
 
@@ -133,7 +134,9 @@ http GET /codes & http POST /rates, http GET /codes, http GET /currency]`. A
 **refusal** is named by its status and what the service says it is:
 `HTTP 404 order_not_found` from the body's `type` — not a URI — and
 `NotFound order_not_found` from gRPC's code, as Go's `codes.String()` spells it
-(`Canceled`), and the lowercased reason of the status's `ErrorInfo`. An event a
+(`Canceled`), and the lowercased reason of the status's `ErrorInfo`. An HTTP request the service did not refuse is **answered** by
+its status, `HTTP 201`, since a client reads the body of a 200 and not of a 204; a
+gRPC call has one way to succeed and carries none. An event a
 consumer did not acknowledge is `requeued` or `dropped`. A job or a command that
 throws is named by the short name of what it threw — `RuntimeException` — and a
 command that exits otherwise than with 0 by `exit <code>`.
@@ -146,8 +149,8 @@ in every case of the answered branches sending the message and in no case of the
 others: anything weaker is the fixtures' habits.
 
 Only the `description` fields are written by hand. They are kept by **anchor** — the
-input's message, or `<message> -> <sends, spelled>` with ` (refused <refusal>)`
-after it for a branch — and one whose anchor is gone moves to `orphaned`, comes back
+input's message, or `<message> -> <sends, spelled>` with ` (answered <status>)` or
+` (refused <refusal>)` after it for a branch — and one whose anchor is gone moves to `orphaned`, comes back
 with its anchor, and fails the run meanwhile.
 
 A run narrowed to some cases writes nothing: it saw part of the service. Every whole
@@ -241,10 +244,11 @@ input to the record — so a writer in any language can run the same files.
 | `step` | what the step that was acting is for: `Context` for a `Given`, `Action` for a `When`, `Outcome` for a `Then` |
 | `request` | the body, decoded; its leaf paths are the fields |
 | `error` | the refusal, named as above |
+| `answered` | the status an HTTP input was answered with, named as above |
 | `round` | the round of answers an `out` call was answered in, from a writer whose stand-ins answer in rounds |
 | `threads` | the thread a record was made on, then the one that started it, and so on as far as the writer knows, from a writer that tells threads apart |
 
 `<name>.trace.json` is a whole run, and `<name>.flows.yaml` the record it comes out
 as, byte for byte. A writer runs every fixture but one holding what it never sees:
 `threads` for a writer that cannot tell threads apart, `round` for one whose
-stand-ins do not answer in rounds.
+stand-ins do not answer in rounds, `answered` for one that takes no HTTP input.

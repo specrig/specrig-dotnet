@@ -25,6 +25,7 @@ public class FormatTests
             {
                 Request = r["request"]?.DeepClone(),
                 Error = r["error"]?.GetValue<string>(),
+                Answered = r["answered"]?.GetValue<string>(),
             })]));
         var actual = Flows.Encode(Flows.Build(name, runs));
 

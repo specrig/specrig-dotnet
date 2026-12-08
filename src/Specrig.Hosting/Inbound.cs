@@ -48,7 +48,8 @@ sealed class Inbound(Trace trace, StandIns standIns) : IStartupFilter
             response.Position = 0;
             await response.CopyToAsync(answered);
             var status = failed ? 500 : context.Response.StatusCode;
-            trace.End(call, "in", "http", Name(context), Body(request, context.Request.Query), status >= 400 ? Refusal(status, response.ToArray()) : null);
+            trace.End(call, "in", "http", Name(context), Body(request, context.Request.Query),
+                status >= 400 ? Refusal(status, response.ToArray()) : null, status >= 400 ? null : $"HTTP {status}");
         }
     }
 

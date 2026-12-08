@@ -28,6 +28,7 @@ inputs:
           - "orders.feature: The customer is told to come back while the shop's database is down"
       - sends:
           - http GET /invoices/{orderId}
+        answered: HTTP 200
         cases:
           - "orders.feature: The customer sees what is left to pay"
 outputs:

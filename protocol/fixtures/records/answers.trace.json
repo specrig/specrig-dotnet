@@ -1,0 +1,42 @@
+[
+  {
+    "case": "orders.feature: A customer places an order",
+    "records": [
+      { "seq": 1, "dir": "in", "kind": "http", "name": "POST /orders", "step": "Action", "request": { "items": [ { "sku": "tea" } ] }, "answered": "HTTP 201" },
+      { "seq": 2, "dir": "out", "kind": "event", "name": "orders.placed", "step": "Action", "request": { "id": 7 } }
+    ]
+  },
+  {
+    "case": "orders.feature: An order saved under a number the shop did not have is placed",
+    "records": [
+      { "seq": 1, "dir": "in", "kind": "http", "name": "PUT /orders/{id}", "step": "Action", "request": { "items": [ { "sku": "tea" } ] }, "answered": "HTTP 201" },
+      { "seq": 2, "dir": "out", "kind": "event", "name": "orders.placed", "step": "Action", "request": { "id": 7 } }
+    ]
+  },
+  {
+    "case": "orders.feature: An order saved again under its number is placed again",
+    "records": [
+      { "seq": 1, "dir": "in", "kind": "http", "name": "PUT /orders/{id}", "step": "Action", "request": { "items": [ { "sku": "milk" } ] }, "answered": "HTTP 200" },
+      { "seq": 2, "dir": "out", "kind": "event", "name": "orders.placed", "step": "Action", "request": { "id": 7 } }
+    ]
+  },
+  {
+    "case": "orders.feature: A customer cancels an order",
+    "records": [
+      { "seq": 1, "dir": "in", "kind": "http", "name": "DELETE /orders/{id}", "step": "Action", "answered": "HTTP 204" },
+      { "seq": 2, "dir": "out", "kind": "event", "name": "orders.cancelled", "step": "Action", "request": { "id": 7 } }
+    ]
+  },
+  {
+    "case": "orders.feature: An order the shop does not have is not cancelled",
+    "records": [
+      { "seq": 1, "dir": "in", "kind": "http", "name": "DELETE /orders/{id}", "step": "Action", "error": "HTTP 404 order_not_found" }
+    ]
+  },
+  {
+    "case": "links.feature: A short link leads to the order",
+    "records": [
+      { "seq": 1, "dir": "in", "kind": "http", "name": "GET /to/{code}", "step": "Action", "answered": "HTTP 302" }
+    ]
+  }
+]

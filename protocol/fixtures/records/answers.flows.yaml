@@ -1,0 +1,62 @@
+# Generated from the component suite by specrig: every whole run rewrites the
+# structure; only the description fields are yours.
+specrig: flows/2
+service: answers
+inputs:
+  - message: http DELETE /orders/{id}
+    branches:
+      - refused: HTTP 404 order_not_found
+        cases:
+          - "orders.feature: An order the shop does not have is not cancelled"
+      - sends:
+          - event orders.cancelled
+        sent:
+          event orders.cancelled:
+            - id
+        answered: HTTP 204
+        cases:
+          - "orders.feature: A customer cancels an order"
+  - message: http GET /to/{code}
+    branches:
+      - answered: HTTP 302
+        cases:
+          - "links.feature: A short link leads to the order"
+  - message: http POST /orders
+    fields:
+      - items[].sku
+    branches:
+      - sends:
+          - event orders.placed
+        sent:
+          event orders.placed:
+            - id
+        answered: HTTP 201
+        cases:
+          - "orders.feature: A customer places an order"
+  - message: http PUT /orders/{id}
+    fields:
+      - items[].sku
+    branches:
+      - sends:
+          - event orders.placed
+        sent:
+          event orders.placed:
+            - id
+        answered: HTTP 200
+        cases:
+          - "orders.feature: An order saved again under its number is placed again"
+      - sends:
+          - event orders.placed
+        sent:
+          event orders.placed:
+            - id
+        answered: HTTP 201
+        cases:
+          - "orders.feature: An order saved under a number the shop did not have is placed"
+outputs:
+  - message: event orders.cancelled
+    fields:
+      - id
+  - message: event orders.placed
+    fields:
+      - id
