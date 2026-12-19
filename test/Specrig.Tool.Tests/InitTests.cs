@@ -56,7 +56,7 @@ public class InitTests
         Assert.Contains("<ProjectReference Include=\"../src/Reminders.csproj\" />", project);
         Assert.Contains("$(SpecrigCheckout)/src/Specrig.RabbitMQ/Specrig.RabbitMQ.csproj", project);
         var specrig = Read(service, "specrig.md");
-        Assert.Contains("| spec | `tests/feature/**/*.feature` |", specrig);
+        Assert.Contains("| spec | `tests/feature/**/*.feature`, and the models of the features in `tests/cells/` |", specrig);
         Assert.Contains("| csproj | `tests/Specs.csproj` | platform | redgreen |", specrig);
         Assert.DoesNotContain("{{", specrig);
         Assert.DoesNotContain("\n\n\n", specrig);

@@ -166,7 +166,7 @@ static class Templates
             ["cut"] = "`tests/internal/Harness.cs`",
             ["validate"] = "`dotnet test tests`",
             ["boundary"] = "What `tests/internal/Harness.cs` stands in for is held by the suite itself — a request to an origin it does not name fails the case — not by this rule, and with the rule off you may no more widen it than here.",
-            ["spec-paths"] = "`tests/feature/`, `tests/steps/`",
+            ["spec-paths"] = "`tests/feature/`, `tests/cells/`, `tests/steps/`",
             ["platform-paths"] = Shared.Ticked(Rules.Platform),
             ["tasks"] = "",
             ["modes"] = Shared.ModeRows(),

@@ -96,14 +96,14 @@ A path inside the service is shown relative to it, one outside as written.
 
 Each stack's tool fills the classes of [modes.yaml](modes.yaml) with patterns for the
 layout it lays out; the protocol fixes the classes' order, what each mode opens, and
-the two files every stack shares.
+the paths every stack shares.
 
 | class | open in |
 |---|---|
 | `humans` — `CONTRIBUTING.md` | no mode |
 | `generated` — `specrig.md` and `specrig/`, and what else the stack's tool writes | no mode |
 | `platform` | platform |
-| `cases` | spec, auto |
+| `cases` — `tests/cells/`, the models of the features, and the cases | spec, auto |
 | `tests` — the rest of the suite | redgreen, auto |
 | `production` — everything else in the service | redgreen, platform, auto |
 

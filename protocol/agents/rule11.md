@@ -20,7 +20,7 @@ Two roles, and this rule is written for the first one.
 
 | | owns | in this repository |
 |---|---|---|
-| the person writing the specification | the cases, the steps, the red-green loop | {{spec-paths}} |
+| the person writing the specification | the cases and the models of the features, the steps, the red-green loop | {{spec-paths}} |
 | the person who owns the platform | what a case may stand in for, and the harness | {{platform-paths}} |
 
 **You work for the first.** The platform is a given: read it, use it, and when it
@@ -101,7 +101,8 @@ taken in either is taken in auto.
 
 What each stop would have shown goes into one hand-over at the end:
 
-- the delta list with the model of the {{what}}, and the questions still open;
+- the delta list, the model of the {{what}} in `tests/cells/`, and the questions
+  still open;
 - what the readers found, the estimate of what is left, and what the cold read
   doubted;
 - the cases that were red before the code and why each was, and their number

@@ -37,19 +37,22 @@ and not as a note about a past state.
 
 ### 1. Requirements in, specification out
 
-Produce two artifacts and nothing else yet:
+Produce these and nothing else yet:
 
 - **an executable specification** — {{cases}}. The **minimum** set from which a reader
   can tell what the {{what}} does and that pins down what the requirements left open,
   not an exhaustive matrix.
+- **the model of each feature** it changes, in `tests/cells/`, with the answer to each
+  of its cells, as the next section says.
 - **a delta list** — every place the specification says something the source
   document does not, each pointing at the place it fills in. Include what was
   deliberately left **out** of scope: comparing two documents catches a wrong
-  answer and misses a missing question. It opens with the model of the {{what}} and
-  the answer to each of its cells, as the next section says.
+  answer and misses a missing question.
 
-The two go to different places. The specification is committed; the delta list
-belongs with the ticket, because it is finished at approval.
+They go to different places. The specification and the models are committed: the
+cases keep only the answers that are cases, and the next change to a feature starts
+from its model. The delta list belongs with the ticket, because it is finished at
+approval.
 
 For a **design defect** the deliverable is the set of cases that cannot all pass
 at once. If the contradiction cannot be written as two cases, it is not yet
@@ -67,7 +70,9 @@ choice is the human's, not yours.
 
 Requirements arrive in fragments, and what they leave out is not found by reading
 them again. It is found by walking a model of the {{what}} and asking at every cell
-what happens there. Build the model before the cases, at the head of the delta list:
+what happens there. Build the model before the cases, one file per feature in
+`tests/cells/`; where the feature has one, start from it and change it with the
+feature:
 
 - **actors** — who starts each action, a calling service included, and who else is
   touched by it;
@@ -104,12 +109,14 @@ stay the minimum, because most cells are answered by `as` or a fact.
 event cells from `tests/surface.yaml` for the operations the model names, and checks
 that every cell has an answer and that every `case` names one that exists:
 `specrig-cells --help` gives its format. Run it before the readers and before the
-hand-over; a cell it lists as open is open.
+hand-over; a cell it lists as open is open. It fails while a question is open, and
+it should: the specification is not finished until the owner answers. Hand it over
+failing on the questions alone — never answer one yourself to make it pass.
 
 **The questions go to the owner in one message, before the hand-over**, the costliest
 first. Each says what happened, who did what to get there, what goes wrong and for
-whom, the possible answers and the one you recommend. An answer joins the delta list
-with whose it is, and turns the cell into a case, an `out` or a fact.
+whom, the possible answers and the one you recommend. An answer turns the cell into
+a case, an `out` or a fact, with whose it is.
 
 ### Writing the cases
 
@@ -284,8 +291,8 @@ words. A retelling that says the {{what}} does what it does not, a title false b
 own steps and two places that contradict each other are fixed in the cases. A doubt is
 listed at hand-over, not answered in the file: what it is worth is the human's call.
 
-A human reads the cases, the source document and the delta list, then corrects or
-approves. **No production code before approval.**
+A human reads the cases, the models, the source document and the delta list, then
+corrects or approves. **No production code before approval.**
 
 **Approval is the human switching from spec mode to redgreen, and it has not
 happened yet.** Hand over what you have, say what is red and why, list what you need
@@ -294,8 +301,8 @@ what is left, and wait.
 
 ### What the merge request carries
 
-The **specification**, as a diff, and a **link to the ticket** where the delta
-list was argued.
+The **specification** and the **models** of the features it changes, as a diff,
+and a **link to the ticket** where the delta list was argued.
 
 **What the diff must not carry.** Files a reviewer can check without reading
 anything else:

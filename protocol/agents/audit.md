@@ -58,8 +58,9 @@ made. Ask the owner for the missing ones in one message before any reader starts
 quote the lines you would add. `AGENTS.md` is the platform owner's.
 
 **Then the model and its cells**, as "Completing the requirements" in
-`specrig/spec.md` says. Where the delta list is gone, build the model from the
-requirements and the cases, and run `specrig-cells` on it.
+`specrig/spec.md` says, from the feature's model in `tests/cells/`. Where it has
+none, build one from the requirements and the cases, propose it for
+`tests/cells/`, and run `specrig-cells` on it.
 
 **Then four readers, a fresh session or a subagent each, in parallel.** Three get those
 facts, the requirements or the draft, and the {{what}}'s other cases, and not the code:

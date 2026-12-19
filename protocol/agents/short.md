@@ -17,7 +17,8 @@
   is in its title and steps; why, in the description under the title
   (`specrig/spec.md`, Writing the cases).
 - **What the requirements leave out is found, not waited for.** Before the cases,
-  a model of the {{what}} and an answer for each of its cells; before the hand-over,
+  a model of the {{what}} in `tests/cells/` and an answer for each of its cells,
+  committed with the cases; before the hand-over,
   two readers and the questions for the owner (`specrig/spec.md`, Completing the
   requirements).
 - **After every edit,** {{validate}}.

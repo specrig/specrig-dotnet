@@ -12,7 +12,8 @@ classes:
   - name: platform
     what: the platform's files
   - name: cases
-    what: the specification
+    what: the specification — the cases and the models of the features
+    patterns: [tests/cells/]
   - name: tests
     what: the rest of the suite — the steps
   - name: production
@@ -21,12 +22,12 @@ classes:
 modes:
   - name: spec
     opens: [cases]
-    allows: "{{cases}}"
+    allows: "{{cases}}, and the models of the features in `tests/cells/`"
     brief: >-
       Rule #11 steps 0–2, in specrig/spec.md: read it before the first edit.
-      The model of the feature and an answer for each of its cells, the cases and
-      the delta list, the readers and the questions for the owner; hand them over,
-      stop.
+      The model of the feature in tests/cells/ and an answer for each of its cells,
+      the cases and the delta list, the readers and the questions for the owner;
+      hand them over, stop.
   - name: redgreen
     opens: [tests, production]
     allows: the steps and production code — anything but the cases and the platform's files
@@ -47,7 +48,7 @@ modes:
     opens: [cases, tests, production]
     includes: [spec, redgreen]
     offered: false
-    allows: "{{cases}}, the steps and production code — anything but the platform's files"
+    allows: "{{cases}}, the models of the features in `tests/cells/`, the steps and production code — anything but the platform's files"
     brief: >-
       Auto mode: the whole cycle without a stop, for a human who would rather not
       switch modes but wants the work done specification first, and reviews it all

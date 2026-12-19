@@ -32,7 +32,8 @@ quote what you would write, and do not write it.
   is in its title and steps; why, in the description under the title
   (`specrig/spec.md`, Writing the cases).
 - **What the requirements leave out is found, not waited for.** Before the cases,
-  a model of the service and an answer for each of its cells; before the hand-over,
+  a model of the service in `tests/cells/` and an answer for each of its cells,
+  committed with the cases; before the hand-over,
   two readers and the questions for the owner (`specrig/spec.md`, Completing the
   requirements).
 - **After every edit,** `dotnet test tests`.
@@ -59,7 +60,7 @@ Two roles, and this rule is written for the first one.
 
 | | owns | in this repository |
 |---|---|---|
-| the person writing the specification | the cases, the steps, the red-green loop | `tests/feature/`, `tests/steps/` |
+| the person writing the specification | the cases and the models of the features, the steps, the red-green loop | `tests/feature/`, `tests/cells/`, `tests/steps/` |
 | the person who owns the platform | what a case may stand in for, and the harness | `tests/internal/`, `tests/Specs.csproj`, `tests/reqnroll.json`, `dotnet-tools.json`, `.config/dotnet-tools.json`, `specrig.yaml`, `AGENTS.md`, `CLAUDE.md` |
 
 **You work for the first.** The platform is a given: read it, use it, and when it
@@ -93,10 +94,10 @@ redgreen.
 
 | mode | may be edited |
 |---|---|
-| spec | `tests/feature/**/*.feature` |
+| spec | `tests/feature/**/*.feature`, and the models of the features in `tests/cells/` |
 | redgreen | the steps and production code — anything but the cases and the platform's files |
 | platform | the platform's files, and production code for a seam |
-| auto | `tests/feature/**/*.feature`, the steps and production code — anything but the platform's files |
+| auto | `tests/feature/**/*.feature`, the models of the features in `tests/cells/`, the steps and production code — anything but the platform's files |
 
 The platform's files are `tests/internal/`, `tests/Specs.csproj`, `tests/reqnroll.json`, `dotnet-tools.json`, `.config/dotnet-tools.json`, `specrig.yaml`, `AGENTS.md`, `CLAUDE.md`. `CONTRIBUTING.md` is edited in no mode.
 `tests/surface.yaml` and `tests/checks.yaml` are written by `dotnet run --project ../../src/Specrig.Tool -- surface`, `specrig.md` and `specrig/` by `dotnet run --project ../../src/Specrig.Tool -- agents`, and the structure of `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand.
@@ -144,7 +145,8 @@ taken in either is taken in auto.
 
 What each stop would have shown goes into one hand-over at the end:
 
-- the delta list with the model of the service, and the questions still open;
+- the delta list, the model of the service in `tests/cells/`, and the questions
+  still open;
 - what the readers found, the estimate of what is left, and what the cold read
   doubted;
 - the cases that were red before the code and why each was, and their number
