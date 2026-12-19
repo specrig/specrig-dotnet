@@ -19,6 +19,9 @@ public class SharedTests
     [InlineData("contributing")]
     [InlineData("short")]
     [InlineData("rule11")]
+    [InlineData("spec")]
+    [InlineData("redgreen")]
+    [InlineData("audit")]
     [InlineData("reference")]
     public void Every_part_renders_with_every_slot_filled(string part)
     {
@@ -34,7 +37,7 @@ public class SharedTests
         var slots = Filled();
         slots.Remove("binding");
 
-        Assert.Contains("binding", Assert.Throws<InvalidOperationException>(() => Shared.Render("rule11", slots)).Message);
+        Assert.Contains("binding", Assert.Throws<InvalidOperationException>(() => Shared.Render("redgreen", slots)).Message);
     }
 
     [Fact]
@@ -48,7 +51,23 @@ public class SharedTests
 
     [Fact]
     public void An_empty_slot_alone_on_its_line_takes_the_line() =>
-        Assert.Contains("None of the cycle below |\n| a **spike**", Shared.Render("rule11", Filled()));
+        Assert.Contains("None of the cycle |\n| a **spike**", Shared.Render("rule11", Filled()));
+
+    [Theory]
+    [InlineData("spec")]
+    [InlineData("redgreen")]
+    [InlineData("audit")]
+    public void Each_step_is_its_part_whole_and_nothing_of_the_stack_s(string part)
+    {
+        var text = Shared.Step(part, Filled());
+
+        Assert.Equal(Shared.Render(part, Filled()).TrimEnd('\n') + "\n", text);
+        Assert.StartsWith("## ", text);
+    }
+
+    [Fact]
+    public void Rule_11_is_no_step_of_its_own() =>
+        Assert.Throws<ArgumentException>(() => Shared.Step("rule11", Filled()));
 
     sealed class Fixture
     {

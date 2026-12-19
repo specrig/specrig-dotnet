@@ -2,10 +2,12 @@ using System.Text.RegularExpressions;
 
 namespace Specrig.Tool;
 
-// agents/1 of the specrig protocol: the parts of specrig.md every stack shares, the slots this one's.
+// agents/1 of the specrig protocol: the parts of specrig.md and specrig/ every stack shares, the slots this one's.
 static partial class Shared
 {
-    static readonly string[] parts = ["header", "contributing", "short", "rule11", "reference"];
+    static readonly string[] parts = ["header", "contributing", "short", "rule11", "spec", "redgreen", "audit", "reference"];
+
+    public static readonly string[] Steps = ["spec", "redgreen", "audit"];
 
     const string Heading = "## Rule #11 — specification before code";
 
@@ -144,6 +146,10 @@ static partial class Shared
         }
         return text;
     }
+
+    public static string Step(string part, IReadOnlyDictionary<string, string> slots) => Steps.Contains(part)
+        ? Render(part, slots).TrimEnd('\n') + "\n"
+        : throw new ArgumentException($"no step \"{part}\" (have: {string.Join(", ", Steps)})");
 
     public static string ModeRows() => string.Join('\n', Rules.Modes.Select(m => $"| {m.Name} | {Rules.Allows(m)} |"));
 

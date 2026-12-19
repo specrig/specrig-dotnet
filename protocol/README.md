@@ -14,19 +14,22 @@ stacks is here, with fixtures each implementation runs to show it agrees.
 | [system.md](system.md) | `index/1` | how the records of every service are read as one system, and the index of its flows that comes out |
 | [guard.md](guard.md) | `guard/1`, `rules/1` | whether the mode on allows editing a path: the rules a stack's tool prints, the verdict a plugin draws from them, and the marker that names the tool |
 | [modes.yaml](modes.yaml) | `modes/1` | the Rule #11 modes as data: the classes of a service's paths and which mode opens which |
-| [specrig-md.md](specrig-md.md) | `agents/1` | `specrig.md`, which every stack writes whole — Rule #11 and the short version, with slots for the stack — and the line that brings it into the service's `AGENTS.md` |
+| [specrig-md.md](specrig-md.md) | `agents/1` | `specrig.md` and the files under `specrig/`, which every stack writes whole — Rule #11, the short version and each step's own text, with slots for the stack — and the line that brings `specrig.md` into the service's `AGENTS.md` |
+| [cells.md](cells.md) | `cells/1` | the model of a feature and the answer to each of its cells, which `specrig-cells` fills from the surface and checks |
 | [why.md](why.md) | | why Rule #11 is written as it is: what lasts, what compensates, and the reasons kept out of `specrig.md` |
 | [fixtures/records](fixtures/records) | | runs as a writer traces them, and the records they must come out as |
 | [fixtures/flows](fixtures/flows) | | sets of services' records, and the index each must come out as; `specrig-flows` runs them |
 | [fixtures/guard](fixtures/guard) | | layouts and areas, and the verdict on each path in each mode; the plugin runs them |
 | [fixtures/markers](fixtures/markers) | | `agents.areas` as a marker may hold them, and which a stack's `rules` takes and which it refuses |
 | [fixtures/agents](fixtures/agents) | | `AGENTS.md` as a service may hold it, and the verdict of the check that `specrig.md` is brought in |
+| [fixtures/cells](fixtures/cells) | | a service's surface and cases, a cells file, and what `specrig-cells` makes of it; `specrig-cells` runs them |
 
 Nothing here runs. The tools that work across stacks are written in Go: the Claude
 Code plugin that enforces the modes is [specrig](https://github.com/specrig/specrig),
-and `specrig-flows`, which reads every service's records as one system, is released
-with [specrig-go](https://github.com/specrig/specrig-go) for each platform, so a
-project on any stack runs it without Go.
+and `specrig-flows`, which reads every service's records as one system, and
+`specrig-cells`, which checks the model of a feature, are released with
+[specrig-go](https://github.com/specrig/specrig-go) for each platform, so a project
+on any stack runs them without Go.
 
 ## Taking it
 

@@ -66,6 +66,10 @@ public class InitTests
 
     const string Reference = "Read @specrig.md before the first edit: Rule #11, and how this service's suite runs.";
 
+    static readonly string[] Written = ["specrig.md", "specrig/spec.md", "specrig/redgreen.md", "specrig/audit.md"];
+
+    static string Writes(string sign) => string.Concat(Written.Select(name => $"{sign} {name}\n"));
+
     static async Task<string> Said(Func<Task> run)
     {
         var said = new StringWriter();
@@ -92,7 +96,7 @@ public class InitTests
         var stub = Read(service, "AGENTS.md");
         Assert.StartsWith($"# AGENTS.md\n\nInstructions for AI coding agents working in reminders.\n\n{Reference}\n\n## This service\n", stub);
         Assert.Equal("ok", Shared.Verdict(stub));
-        Assert.Contains("+ AGENTS.md\n+ specrig.md\n", said);
+        Assert.Contains("+ AGENTS.md\n" + Writes("+"), said);
     }
 
     [Fact]
@@ -124,16 +128,46 @@ public class InitTests
     {
         var service = Reminders();
         await Init.Run([service, "--backend", "billing=Billing:BaseUrl", "--contract", "billing=../docs/billing.yaml"]);
-        var written = Read(service, "specrig.md");
+        var written = Written.ToDictionary(name => name, name => Read(service, name));
 
         var said = await Said(() => Task.FromResult(Init.Agents([service])));
 
-        Assert.DoesNotContain("billing", written, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("reminders", written);
-        Assert.DoesNotContain("`make ", written);
-        Assert.StartsWith("# specrig.md\n\n", written);
-        Assert.Equal("= specrig.md\n", said);
-        Assert.Equal(written, Read(service, "specrig.md"));
+        foreach (var (name, text) in written)
+        {
+            Assert.DoesNotContain("billing", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("reminders", text);
+            Assert.DoesNotContain("`make ", text);
+            Assert.DoesNotContain("{{", text);
+            Assert.Equal(text, Read(service, name));
+        }
+        Assert.StartsWith("# specrig.md\n\n", written["specrig.md"]);
+        Assert.Equal(Writes("="), said);
+    }
+
+    [Fact]
+    public async Task Agents_writes_each_step_as_its_part_whole_with_the_slots_of_specrig_md()
+    {
+        var service = Reminders();
+        File.WriteAllText(Path.Combine(service, "AGENTS.md"), $"{Reference}\n");
+        var guard = new[] { "dotnet", "specrig" };
+        var slots = Templates.Slots(Rules.Areas(Path.Combine(service, "specrig.yaml")), guard);
+
+        var said = await Said(() => Task.FromResult(Init.Agents([service])));
+
+        Assert.Equal(Writes("+"), said);
+        foreach (var part in Shared.Steps)
+        {
+            Assert.Equal(Shared.Step(part, slots), Read(service, $"specrig/{part}.md"));
+        }
+        Assert.StartsWith("## Rule #11 — the specification\n", Read(service, "specrig/spec.md"));
+        Assert.Contains("`.feature` files in `tests/feature/`", Read(service, "specrig/spec.md"));
+        Assert.Contains("**Bind at the service's edge, as its callers do.**", Read(service, "specrig/redgreen.md"));
+        Assert.Contains("`dotnet specrig agents` writes this file", Read(service, "specrig/audit.md"));
+        Assert.DoesNotContain("## Running", Read(service, "specrig/audit.md"));
+
+        File.WriteAllText(Path.Combine(service, "specrig", "spec.md"), "edited\n");
+        Assert.StartsWith("= specrig.md\n~ specrig/spec.md\n", await Said(() => Task.FromResult(Init.Agents([service]))));
+        Assert.Equal(Shared.Step("spec", slots), Read(service, "specrig/spec.md"));
     }
 
     [Fact]
@@ -145,7 +179,7 @@ public class InitTests
         var refused = Assert.Throws<InvalidOperationException>(() => Init.Agents([service]));
 
         Assert.StartsWith($"AGENTS.md does not bring specrig.md in: add the line\n\n{Reference}\n\n", refused.Message);
-        Assert.True(File.Exists(Path.Combine(service, "specrig.md")));
+        Assert.All(Written, name => Assert.True(File.Exists(Path.Combine(service, name))));
     }
 
     [Fact]
@@ -155,6 +189,7 @@ public class InitTests
 
         Assert.StartsWith("there is no AGENTS.md here", Assert.Throws<ArgumentException>(() => Init.Agents([service])).Message);
         Assert.False(File.Exists(Path.Combine(service, "specrig.md")));
+        Assert.False(Directory.Exists(Path.Combine(service, "specrig")));
     }
 
     [Fact]
@@ -219,9 +254,10 @@ public class InitTests
             harness);
         Assert.Contains("public GrpcBackend Herald { get; } = new(\"https://herald.gateway.test\", global::Gateway.Notification.Mail.Descriptor)", harness);
         Assert.Contains("$(SpecrigCheckout)/src/Specrig.Grpc/Specrig.Grpc.csproj", Read(service, "tests/Specs.csproj"));
-        var specrig = Read(service, "specrig.md");
-        Assert.Contains("`harness.<Neighbour>.Reply(method, answer)`", specrig);
-        Assert.DoesNotContain("Ausweis", specrig);
+        var redgreen = Read(service, "specrig/redgreen.md");
+        Assert.Contains("`harness.<Neighbour>.Reply(method, answer)`", redgreen);
+        Assert.DoesNotContain("Ausweis", redgreen);
+        Assert.DoesNotContain("Ausweis", Read(service, "specrig.md"));
     }
 
     [Fact]

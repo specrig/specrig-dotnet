@@ -155,10 +155,10 @@ static class Templates
 
         """;
 
-    public static string SpecrigMd(IReadOnlyList<Rules.Area> areas, IReadOnlyList<string> guard)
+    public static Dictionary<string, string> Slots(IReadOnlyList<Rules.Area> areas, IReadOnlyList<string> guard)
     {
         var command = string.Join(" ", guard);
-        var slots = new Dictionary<string, string>
+        return new()
         {
             ["what"] = "service",
             ["writer"] = $"`{command} agents`",
@@ -171,7 +171,7 @@ static class Templates
             ["tasks"] = "",
             ["modes"] = Shared.ModeRows(),
             ["platform-files"] = Shared.Ticked(Rules.Platform),
-            ["generated"] = $"`tests/surface.yaml` and `tests/checks.yaml` are written by `{command} surface`, `specrig.md` by `{command} agents`, and the structure of `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand.",
+            ["generated"] = $"`tests/surface.yaml` and `tests/checks.yaml` are written by `{command} surface`, `specrig.md` and `specrig/` by `{command} agents`, and the structure of `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand.",
             ["tool"] = "specrig",
             ["config"] = "`specrig.yaml`",
             ["areas"] = Shared.AreaRows(areas),
@@ -258,6 +258,11 @@ static class Templates
                 that needs a fixed date sets it in its own `Given` with `harness.Clock`.
                 """,
         };
+    }
+
+    public static string SpecrigMd(IReadOnlyDictionary<string, string> slots, IReadOnlyList<string> guard)
+    {
+        var command = string.Join(" ", guard);
         return $"""
             {Shared.Render("header", slots).TrimEnd()}
 

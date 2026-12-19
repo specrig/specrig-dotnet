@@ -65,7 +65,7 @@ A path is checked in this order, and the first rule that speaks decides:
 
 1. **`CONTRIBUTING.md`** at the service's root: refused in every mode, with no way
    to it. It is the humans'.
-2. **Generated** — `specrig.md`, or a path of the layout's `generated` class:
+2. **Generated** — `specrig.md`, `specrig/`, or a path of the layout's `generated` class:
    refused in every mode, with no way to it. The stack's tool writes it.
 3. **An area** that claims the path, the most specific one:
    - granted, in a mode the area takes grants in: allowed;
@@ -101,7 +101,7 @@ the two files every stack shares.
 | class | open in |
 |---|---|
 | `humans` — `CONTRIBUTING.md` | no mode |
-| `generated` — `specrig.md`, and what else the stack's tool writes | no mode |
+| `generated` — `specrig.md` and `specrig/`, and what else the stack's tool writes | no mode |
 | `platform` | platform |
 | `cases` | spec, auto |
 | `tests` — the rest of the suite | redgreen, auto |
@@ -177,6 +177,8 @@ switches with `/specrig:<mode>` and grants with `/specrig:allow <area>`, one mod
 holds for every service the task names, a service the task does not name is closed
 whole, every service is in redgreen until the human switches a mode — and a switch
 to redgreen says whether it is the approval, which it is only from spec mode — and
-an edit the rules refuse is refused before it happens, with the reason.
+an edit the rules refuse is refused before it happens, with the reason. A switch
+names, for each service, the file under `specrig/` of the step it opens, and
+`/specrig:audit` hands the agent the service's `specrig/audit.md` and changes no mode.
 Without a plugin the agent reads the same tables in `specrig.md` and holds the
 boundary itself.

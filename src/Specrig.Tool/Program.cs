@@ -8,10 +8,10 @@ const string usage = """
     specrig rules
 
     init lays the harness out beside a service; surface writes tests/surface.yaml and
-    tests/checks.yaml from the service's code; agents writes specrig.md, Rule #11 for
-    the service, and fails while AGENTS.md does not bring it in; rules prints rules/1
-    of the specrig protocol for the service in the working directory, for the plugin
-    that enforces the modes.
+    tests/checks.yaml from the service's code; agents writes specrig.md and specrig/,
+    Rule #11 for the service, and fails while AGENTS.md does not bring specrig.md in;
+    rules prints rules/1 of the specrig protocol for the service in the working
+    directory, for the plugin that enforces the modes.
     """;
 
 try

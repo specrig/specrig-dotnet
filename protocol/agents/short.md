@@ -14,6 +14,10 @@
   not fit the case, name what you need and hand it back. Working around it is the
   move that destroys the suite's meaning.
 - **A case reads with the comments closed.** What happens, to whom and how it ends
-  is in its title and steps; why, in the description under the title (Rule #11,
-  Writing the cases).
+  is in its title and steps; why, in the description under the title
+  (`specrig/spec.md`, Writing the cases).
+- **What the requirements leave out is found, not waited for.** Before the cases,
+  a model of the {{what}} and an answer for each of its cells; before the hand-over,
+  two readers and the questions for the owner (`specrig/spec.md`, Completing the
+  requirements).
 - **After every edit,** {{validate}}.

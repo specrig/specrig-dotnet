@@ -42,7 +42,8 @@ copy of which is in [protocol/](protocol).
   with no Go needed.
 - **A protocol for the people and agents who write the cases.** `init` writes
   `specrig.md`, which holds an agent to the order: cases, approval, then code, and
-  one line in the service's `AGENTS.md` brings it in; `specrig agents` rewrites it.
+  the text of each step under `specrig/`; one line in the service's `AGENTS.md`
+  brings `specrig.md` in, and `specrig agents` rewrites them.
 
 ## Ways in and out
 
@@ -120,8 +121,8 @@ the harness answers empty.
 dotnet specrig init --grpc ausweis=Ausweis:Address --serves ausweis=customer --grpc herald=Herald:Address --serves herald=notification
 ```
 
-`init` writes no file that exists, save `specrig.md` and the line an `AGENTS.md`
-lacks. It writes:
+`init` writes no file that exists, save `specrig.md`, those under `specrig/` and
+the line an `AGENTS.md` lacks. It writes:
 
 | file | who changes it |
 |---|---|
@@ -132,7 +133,7 @@ lacks. It writes:
 | `tests/steps/` | the steps |
 | `specrig.yaml`, naming the tool the plugin asks | whoever owns the platform: an area, a client's host |
 | `AGENTS.md`, and `CLAUDE.md` linked to it; to an `AGENTS.md` there already, the line that brings `specrig.md` in | whoever owns the platform: what the service is for |
-| `specrig.md` | nobody: `specrig agents` rewrites it |
+| `specrig.md`, and `specrig/spec.md`, `specrig/redgreen.md` and `specrig/audit.md` | nobody: `specrig agents` rewrites them |
 
 and `tests/surface.yaml` and `tests/checks.yaml`, and adds `bin/`, `obj/` and the
 test output to `.gitignore`. In a repository whose `Directory.Packages.props`
@@ -154,8 +155,8 @@ dotnet test tests
 ```
 
 The first rewrites `tests/surface.yaml` and `tests/checks.yaml` from the code, the
-second `specrig.md` from `specrig.yaml`, and the third runs the suite, as an IDE's
-test runner does, and writes `tests/flows.yaml`. How and where they run — a
+second `specrig.md` and `specrig/` from `specrig.yaml`, and the third runs the
+suite, as an IDE's test runner does, and writes `tests/flows.yaml`. How and where they run — a
 `Makefile`, a script, CI — is the project's. The `agents` command fails while
 `AGENTS.md` does not bring `specrig.md` in, or still carries Rule #11 from before
 there was one.
@@ -591,9 +592,10 @@ with its step, and fails the case that ends the run meanwhile.
 
 ## The protocol
 
-The `specrig.md` that `init` writes holds the people and agents who write the cases
-to three steps, with a stop after each: the cases, then approval by a human, then
-the code, changed until every case that was red for its own reason is green.
+The `specrig.md` that `init` writes, with the text of each step under `specrig/`,
+holds the people and agents who write the cases to three steps, with a stop after
+each: the cases, then approval by a human, then the code, changed until every case
+that was red for its own reason is green.
 Every edit is made in a mode only the human switches — spec, redgreen or
 platform, and redgreen until one is switched — and an edit the mode does not allow
 is a stop. Auto mode, which the human switches on too and nothing offers, runs the
@@ -608,8 +610,8 @@ whole cycle without a stop for a human who reviews it all at once.
 
 The platform's files are `tests/internal/`, `tests/Specs.csproj`,
 `tests/reqnroll.json`, `.config/dotnet-tools.json`, `specrig.yaml`, `AGENTS.md` and
-`CLAUDE.md`; `specrig.md`, `tests/surface.yaml` and `tests/checks.yaml` are
-generated and open in no mode. An **area** is a named set of paths, opened in its
+`CLAUDE.md`; `specrig.md`, `specrig/`, `tests/surface.yaml` and `tests/checks.yaml`
+are generated and open in no mode. An **area** is a named set of paths, opened in its
 own modes or granted by the human on top of one:
 
 | area | paths | open in | granted in |
@@ -702,8 +704,8 @@ make generate
 make test
 ```
 
-The first rewrites the two samples' `tests/surface.yaml`, `tests/checks.yaml` and
-`specrig.md` through the tool. The second builds every project and runs the tests: the packages'
+The first rewrites the two samples' `tests/surface.yaml`, `tests/checks.yaml`,
+`specrig.md` and `specrig/` through the tool. The second builds every project and runs the tests: the packages'
 own, the protocol's record, marker and agents fixtures in `protocol/fixtures/`, `surface`
 and `init` over the gateway in `test/fixtures/gateway/` — NSwag-shaped controllers,
 neighbours over gRPC alone —, then the suites of the two samples in `samples/` —

@@ -235,15 +235,26 @@ static class Init
 
     public static string WriteSpecrigMd(string dir)
     {
-        var body = Templates.SpecrigMd(Rules.Areas(Path.Combine(dir, "specrig.yaml")), Rules.GuardOf(Path.Combine(dir, "specrig.yaml")) ?? ["dotnet", "specrig"]);
-        var file = Path.Combine(dir, "specrig.md");
+        var marker = Path.Combine(dir, "specrig.yaml");
+        var guard = Rules.GuardOf(marker) ?? ["dotnet", "specrig"];
+        var slots = Templates.Slots(Rules.Areas(marker), guard);
+        return string.Join('\n', [
+            Rewrite(dir, "specrig.md", Templates.SpecrigMd(slots, guard)),
+            .. Shared.Steps.Select(part => Rewrite(dir, $"specrig/{part}.md", Shared.Step(part, slots))),
+        ]);
+    }
+
+    static string Rewrite(string dir, string name, string body)
+    {
+        var file = Path.Combine(dir, name);
         var before = File.Exists(file) ? File.ReadAllText(file) : null;
         if (before == body)
         {
-            return "= specrig.md";
+            return $"= {name}";
         }
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, body);
-        return before is null ? "+ specrig.md" : "~ specrig.md";
+        return before is null ? $"+ {name}" : $"~ {name}";
     }
 
     static string AgentsMd(string dir, string service)

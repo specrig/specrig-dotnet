@@ -7,8 +7,8 @@ classes:
     what: CONTRIBUTING.md, the humans' own
     patterns: [CONTRIBUTING.md]
   - name: generated
-    what: specrig.md, and what else the stack's tool writes
-    patterns: [specrig.md]
+    what: specrig.md and specrig/, and what else the stack's tool writes
+    patterns: [specrig.md, specrig/]
   - name: platform
     what: the platform's files
   - name: cases
@@ -23,14 +23,15 @@ modes:
     opens: [cases]
     allows: "{{cases}}"
     brief: >-
-      Rule #11 steps 0–2: "When the code came first", "Requirements in,
-      specification out", "Writing the cases" and "Verification, then approval".
-      Write the cases and the delta list, hand them over, stop.
+      Rule #11 steps 0–2, in specrig/spec.md: read it before the first edit.
+      The model of the feature and an answer for each of its cells, the cases and
+      the delta list, the readers and the questions for the owner; hand them over,
+      stop.
   - name: redgreen
     opens: [tests, production]
     allows: the steps and production code — anything but the cases and the platform's files
     brief: >-
-      Rule #11 step 3: "Red-green" and "Changing an approved specification", and
+      Rule #11 step 3, in specrig/redgreen.md: read it before the first edit. It is
       where every service is until the human switches a mode. Switched to from spec
       mode, it is the approval: the specification is frozen, and a correction to a
       case is a return to spec mode. Bind the cases and run them red, then make
@@ -51,5 +52,7 @@ modes:
       Auto mode: the whole cycle without a stop, for a human who would rather not
       switch modes but wants the work done specification first, and reviews it all
       at once. The order holds — the cases and the delta list, the steps, the red run,
-      the code — and each step is left by you, not by a switch. Hand over at the end
+      the code — and each step is left by you, not by a switch: read
+      specrig/spec.md before the first edit and specrig/redgreen.md before the
+      first step. Hand over at the end
       what each stop would have shown (Rule #11, Auto mode), stop.

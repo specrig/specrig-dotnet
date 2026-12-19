@@ -1,12 +1,14 @@
 # agents/1
 
 What every stack writes so that an agent meets the same Rule #11 whichever service
-it is in: `specrig.md`, written whole from these parts and the stack's own, and one
-line in the service's `AGENTS.md` that brings it in.
+it is in: `specrig.md` and the files under `specrig/`, written whole from these parts
+and the stack's own, and one line in the service's `AGENTS.md` that brings
+`specrig.md` in.
 
 | file | whose | written |
 |---|---|---|
 | `specrig.md` | the stack's tool | whole, by `init` and by the command the `writer` slot names, which the service runs with whatever else it generates. [modes.yaml](modes.yaml) puts it in `generated`, so no mode opens it, and an edit by hand is lost on the next run |
+| `specrig/spec.md`, `specrig/redgreen.md`, `specrig/audit.md` | the stack's tool | whole, with `specrig.md` and as it is. `specrig/` is `generated` too, and the tool writes nothing else there |
 | `AGENTS.md` | the service's | by `init` as a stub where there is none, and by `init` adding [the reference](#the-reference) to one that lacks it. No tool writes it after that |
 | `CLAUDE.md` | the service's | by `init` as a link to `AGENTS.md` where there is none, so Claude Code reads the same file |
 
@@ -31,6 +33,21 @@ first.
 
 What comes after Rule #11 — how the suite runs, a framework's own conventions — is
 the stack's.
+
+`specrig.md` holds what every step needs: the short version, who decides, the modes,
+auto mode and which file holds each step. A step's own text is read when its mode is
+switched on, so an agent in one step does not carry the others.
+
+## specrig/
+
+Each file is one part, whole, its slots filled as in `specrig.md`; nothing of the
+stack's follows it.
+
+| file | part |
+|---|---|
+| `specrig/spec.md` | [agents/spec.md](agents/spec.md) — steps 0–2 |
+| `specrig/redgreen.md` | [agents/redgreen.md](agents/redgreen.md) — step 3 |
+| `specrig/audit.md` | [agents/audit.md](agents/audit.md) — an audit, and a review for completeness |
 
 ## The reference
 
