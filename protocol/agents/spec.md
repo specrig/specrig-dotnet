@@ -109,14 +109,16 @@ stay the minimum, because most cells are answered by `as` or a fact.
 event cells from `tests/surface.yaml` for the operations the model names, and checks
 that every cell has an answer and that every `case` names one that exists:
 `specrig-cells --help` gives its format. Run it before the readers and before the
-hand-over; a cell it lists as open is open. It fails while a question is open, and
+hand-over; a cell it lists as open is open. Where it cannot run, say so at the
+hand-over and hand the models over unchecked: a check of your own does not stand in
+for it. It fails while a question is open, and
 it should: the specification is not finished until the owner answers. Hand it over
 failing on the questions alone — never answer one yourself to make it pass.
 
 **The questions go to the owner in one message, before the hand-over**, the costliest
 first. Each says what happened, who did what to get there, what goes wrong and for
 whom, the possible answers and the one you recommend. An answer turns the cell into
-a case, an `out` or a fact, with whose it is.
+a case, an `out` or a fact, with whose it is in the cell's `whose`.
 
 ### Writing the cases
 

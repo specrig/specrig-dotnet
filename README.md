@@ -662,7 +662,8 @@ question for the owner. `specrig-cells`, released with
 [specrig-go](https://github.com/specrig/specrig-go/releases) for macOS, Linux and
 Windows with `checksums.txt`, adds the cells of what the feature touches from
 `tests/surface.yaml` and fails while a cell has no answer, a case it names does not
-exist or a question is open; with no file named it checks every model of the
+exist, an `as` names nothing, an `out` does not say whose it is or a question is
+open; with no file named it checks every model of the
 service, as the protocol's
 [cells.md](https://github.com/specrig/protocol/blob/main/cells.md) says:
 
