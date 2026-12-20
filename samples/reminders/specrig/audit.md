@@ -1,7 +1,7 @@
 ## Auditing a specification
 
 What to do when the human asks for an audit of this service's cases, or for a review
-of a feature for completeness. `dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.1, and an
+of a feature for completeness. `dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.2, and an
 edit here is lost on the next run.
 
 The audit reads and runs; it edits nothing, in any mode. Applying a proposal is spec

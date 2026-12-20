@@ -1,7 +1,7 @@
 ## Rule #11 — red-green
 
 Step 3 of Rule #11 in `specrig.md`, for redgreen mode and the second half of auto mode.
-`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.1, and an edit here is lost on the next run.
+`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.2, and an edit here is lost on the next run.
 
 ### 3. Red-green
 
