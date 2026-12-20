@@ -45,7 +45,7 @@ sealed class MySqlServer(string maintenance, string database, string address) : 
             .Build();
         try
         {
-            await container.StartAsync();
+            await Alone("mysql", () => container.StartAsync());
         }
         catch (Exception e)
         {

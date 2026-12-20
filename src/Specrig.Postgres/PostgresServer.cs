@@ -59,7 +59,7 @@ sealed class PostgresServer(string maintenance, string database, string address)
             .Build();
         try
         {
-            await container.StartAsync();
+            await Alone("postgres", () => container.StartAsync());
         }
         catch (Exception e)
         {

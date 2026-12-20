@@ -63,6 +63,30 @@ abstract class Server(string maintenance, string database, string address) : Sto
         Rig.Ending(Down);
     }
 
+    // Test projects run at once each create the reuse container they find missing, and the next lookup finds two.
+    protected static async Task Alone(string resource, Func<Task> start)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"specrig-{resource}.lock");
+        var deadline = DateTime.UtcNow.AddMinutes(5);
+        FileStream held;
+        while (true)
+        {
+            try
+            {
+                held = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                break;
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(100);
+            }
+        }
+        await using (held)
+        {
+            await start();
+        }
+    }
+
     internal async Task Down()
     {
         Forget();
