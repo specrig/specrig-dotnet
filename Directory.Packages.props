@@ -34,7 +34,7 @@
     <PackageVersion Include="Testcontainers.Redis" Version="4.16.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <!-- The services' own EF Core providers: the newest, or with -p:Floors=true those on the floors the packages above declare. -->
   <ItemGroup Condition="'$(Floors)' != 'true'">

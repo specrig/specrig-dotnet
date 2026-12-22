@@ -1,7 +1,7 @@
 ## Rule #11 — the specification
 
 Steps 0–2 of Rule #11 in `specrig.md`, for spec mode and the first half of auto mode.
-`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.2, and an edit here is lost on the next run.
+`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.3, and an edit here is lost on the next run.
 
 ### 0. When the code came first
 
