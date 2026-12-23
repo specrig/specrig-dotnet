@@ -1,6 +1,6 @@
 ## Auditing a specification
 
-`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.6.0, and an edit here is lost on the next run.
+`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.6.1, and an edit here is lost on the next run.
 
 When the human asks for an **audit** of the cases written, do "Read", "Look for" and
 "Report"; for a **completeness review** of a feature, a draft before its cold read or one

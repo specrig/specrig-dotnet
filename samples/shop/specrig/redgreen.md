@@ -1,7 +1,7 @@
 ## Rule #11 — red-green
 
 Step 3 of Rule #11 in `specrig.md`, for redgreen mode and the second half of auto mode.
-`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.6.0, and an edit here is lost on the next run.
+`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.6.1, and an edit here is lost on the next run.
 
 ### 3. Red-green
 
@@ -33,8 +33,9 @@ One over gRPC takes:
 
 - `harness.<Neighbour>.Reply(method, answer)` — what it answers, the method named
   `Method`, or `Service.Method` where two of its services share the name;
-- `harness.<Neighbour>.Fail(method, code, reason)` — it refusing, the reason in
-  the rich status's `ErrorInfo`;
+- `harness.<Neighbour>.Fail(method, code, reason, message)` — it refusing:
+  `reason` is the code it puts in the rich status's `ErrorInfo`, which names
+  the refusal in the record, and `message` the text it sends beside it;
 - `harness.<Neighbour>.Requests<TRequest>(method)` — what reached it, for a
   `Then`.
 

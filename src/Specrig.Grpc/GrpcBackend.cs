@@ -20,7 +20,7 @@ public static class GrpcClients
 
 public sealed class GrpcBackend(string origin, params ServiceDescriptor[] services) : IStandIn
 {
-    sealed record Declared(IMessage? Answer, StatusCode Code, string? Reason);
+    sealed record Declared(IMessage? Answer, StatusCode Code, string? Reason, string? Message);
 
     readonly Lock gate = new();
     readonly Dictionary<MethodDescriptor, Declared> replies = [];
@@ -40,16 +40,16 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
         var found = Method(method);
         lock (gate)
         {
-            replies[found] = new Declared(answer, StatusCode.OK, null);
+            replies[found] = new Declared(answer, StatusCode.OK, null, null);
         }
     }
 
-    public void Fail(string method, StatusCode code, string? reason = null)
+    public void Fail(string method, StatusCode code, string? reason = null, string? message = null)
     {
         var found = Method(method);
         lock (gate)
         {
-            replies[found] = new Declared(null, code, reason);
+            replies[found] = new Declared(null, code, reason, message);
         }
     }
 
@@ -101,10 +101,10 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
         var call = trace.Begin();
         IMessage? message = null;
         (string? Error, string? Answered) outcome = default;
-        HttpResponseMessage Refuse(StatusCode code, string? reason)
+        HttpResponseMessage Refuse(StatusCode code, string? reason, string? text = null)
         {
             outcome = Answers.Grpc((int)code, reason);
-            return Status(request, code, reason);
+            return Status(request, code, reason, text ?? reason ?? code.ToString());
         }
         try
         {
@@ -159,7 +159,7 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
                 outcome = Answers.Grpc(0, null);
                 return Message(request, answer);
             }
-            return reply is null ? Refuse(StatusCode.Unimplemented, "unanswered") : Refuse(reply.Code, reply.Reason);
+            return reply is null ? Refuse(StatusCode.Unimplemented, "unanswered") : Refuse(reply.Code, reply.Reason, reply.Message);
         }
         finally
         {
@@ -194,14 +194,14 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
         return response;
     }
 
-    static HttpResponseMessage Status(HttpRequestMessage request, StatusCode code, string? reason)
+    static HttpResponseMessage Status(HttpRequestMessage request, StatusCode code, string? reason, string message)
     {
         var response = Response(request, []);
         response.TrailingHeaders.Add("grpc-status", ((int)code).ToString());
-        response.TrailingHeaders.Add("grpc-message", reason ?? code.ToString());
+        response.TrailingHeaders.Add("grpc-message", Uri.EscapeDataString(message));
         if (reason is not null)
         {
-            var status = new Google.Rpc.Status { Code = (int)code, Message = reason, Details = { Any.Pack(new ErrorInfo { Reason = reason, Domain = "specrig" }) } };
+            var status = new Google.Rpc.Status { Code = (int)code, Message = message, Details = { Any.Pack(new ErrorInfo { Reason = reason, Domain = "specrig" }) } };
             response.TrailingHeaders.Add("grpc-status-details-bin", Convert.ToBase64String(status.ToByteArray()));
         }
         return response;

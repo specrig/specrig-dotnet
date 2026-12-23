@@ -224,8 +224,9 @@ static class Templates
 
                 - `harness.<Neighbour>.Reply(method, answer)` — what it answers, the method named
                   `Method`, or `Service.Method` where two of its services share the name;
-                - `harness.<Neighbour>.Fail(method, code, reason)` — it refusing, the reason in
-                  the rich status's `ErrorInfo`;
+                - `harness.<Neighbour>.Fail(method, code, reason, message)` — it refusing:
+                  `reason` is the code it puts in the rich status's `ErrorInfo`, which names
+                  the refusal in the record, and `message` the text it sends beside it;
                 - `harness.<Neighbour>.Requests<TRequest>(method)` — what reached it, for a
                   `Then`.
 

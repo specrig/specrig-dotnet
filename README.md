@@ -245,7 +245,7 @@ The other ways in are steps of the same shape: `harness.Http.GetAsync(...)`,
 | `harness.<Backend>.Release(method, path, query?)` | answers what that hold kept waiting with what the neighbour answers by then, and what comes after it at once |
 | `harness.<Backend>.Requests(method, path)` | what reached the neighbour, with query and body |
 | `harness.<GrpcBackend>.Reply(method, message)` | what a gRPC neighbour answers |
-| `harness.<GrpcBackend>.Fail(method, code, reason?)` | the status it refuses with, the reason as the status's `ErrorInfo` |
+| `harness.<GrpcBackend>.Fail(method, code, reason?, message?)` | the status it refuses with: the reason in the status's `ErrorInfo`, which names the refusal in the record, and the message as its text, the reason where none is given |
 | `harness.<GrpcBackend>.Requests<T>(method)` | the messages that reached it |
 | `harness.Bus.Deliver(routingKey, body, exchange?)` | a delivery, routed by the bindings the service made to the consumers on the queues it reaches; returns how they settled it: acked, requeued or dropped |
 | `harness.Bus.Published(routingKey?)` | what the service published, in order: exchange, routing key, headers and body |

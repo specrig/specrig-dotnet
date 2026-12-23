@@ -31,6 +31,41 @@ public class GrpcBackendTests
     }
 
     [Fact]
+    public async Task A_refusal_carries_its_message_beside_its_reason()
+    {
+        customers.Fail("OfOrder", StatusCode.NotFound, "CUSTOMER_GONE", "customer is gone");
+
+        var refused = await Assert.ThrowsAsync<RpcException>(async () => await client.OfOrderAsync(new OrderRef { Order = 7 }));
+
+        var status = refused.GetRpcStatus();
+        Assert.Equal(("customer is gone", "customer is gone", "CUSTOMER_GONE"), (refused.Status.Detail, status?.Message, status?.GetDetail<Google.Rpc.ErrorInfo>()?.Reason));
+        Assert.Equal("NotFound customer_gone", Assert.Single(trace.Records).Error);
+    }
+
+    [Fact]
+    public async Task A_refusal_with_a_message_alone_gives_no_reason()
+    {
+        customers.Fail("OfOrder", StatusCode.NotFound, message: "customer is gone");
+
+        var refused = await Assert.ThrowsAsync<RpcException>(async () => await client.OfOrderAsync(new OrderRef { Order = 7 }));
+
+        Assert.Equal(("customer is gone", null), (refused.Status.Detail, refused.GetRpcStatus()));
+        Assert.Equal("NotFound", Assert.Single(trace.Records).Error);
+    }
+
+    [Theory]
+    [InlineData("50%25 off is over")]
+    [InlineData("name: required\nemail: required")]
+    public async Task A_message_reaches_the_client_as_the_step_wrote_it(string message)
+    {
+        customers.Fail("OfOrder", StatusCode.InvalidArgument, message: message);
+
+        var refused = await Assert.ThrowsAsync<RpcException>(async () => await client.OfOrderAsync(new OrderRef { Order = 7 }));
+
+        Assert.Equal(message, refused.Status.Detail);
+    }
+
+    [Fact]
     public async Task A_call_is_traced_with_what_it_was_answered()
     {
         customers.Reply("OfOrder", new Customer { Name = "Ann" });
