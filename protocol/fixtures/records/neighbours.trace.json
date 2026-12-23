@@ -1,0 +1,26 @@
+[
+  {
+    "case": "checkout.feature: A buyer pays",
+    "records": [
+      { "seq": 1, "dir": "out", "kind": "http", "name": "GET /cart", "step": "Context", "answered": "HTTP 200" },
+      { "seq": 2, "dir": "in", "kind": "ui", "name": "the buyer pays", "step": "Action" },
+      { "seq": 3, "dir": "out", "kind": "http", "name": "POST /payments", "step": "Action", "request": { "amount": 120 }, "answered": "HTTP 201" }
+    ]
+  },
+  {
+    "case": "checkout.feature: A refused card leaves the cart as it was",
+    "records": [
+      { "seq": 1, "dir": "out", "kind": "http", "name": "GET /cart", "step": "Context", "answered": "HTTP 200" },
+      { "seq": 2, "dir": "in", "kind": "ui", "name": "the buyer pays", "step": "Action" },
+      { "seq": 3, "dir": "out", "kind": "http", "name": "POST /payments", "step": "Action", "request": { "amount": 120 }, "error": "HTTP 402 card_refused" }
+    ]
+  },
+  {
+    "case": "checkout.feature: A buyer whose payment is not answered is asked to wait",
+    "records": [
+      { "seq": 1, "dir": "out", "kind": "http", "name": "GET /cart", "step": "Context", "error": "HTTP 404" },
+      { "seq": 2, "dir": "in", "kind": "ui", "name": "the buyer pays", "step": "Action" },
+      { "seq": 3, "dir": "out", "kind": "http", "name": "POST /payments", "step": "Action", "request": { "amount": 120 }, "error": "no answer" }
+    ]
+  }
+]

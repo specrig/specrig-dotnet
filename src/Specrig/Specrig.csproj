@@ -9,6 +9,7 @@
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Specrig.Grpc" />
     <InternalsVisibleTo Include="Specrig.Hosting" />
     <InternalsVisibleTo Include="Specrig.RabbitMQ" />
     <InternalsVisibleTo Include="Specrig.Tests" />

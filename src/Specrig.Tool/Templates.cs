@@ -164,14 +164,14 @@ static class Templates
             ["writer"] = $"`{command} agents`",
             ["version"] = $"`Specrig.Tool` {Version}",
             ["cut"] = "`tests/internal/Harness.cs`",
-            ["validate"] = "`dotnet test tests`",
+            ["validate"] = "the cases of what it changes, `dotnet test tests --filter \"FeatureTitle=<title>\"`",
             ["boundary"] = "What `tests/internal/Harness.cs` stands in for is held by the suite itself — a request to an origin it does not name fails the case — not by this rule, and with the rule off you may no more widen it than here.",
             ["spec-paths"] = "`tests/feature/`, `tests/cells/`, `tests/steps/`",
             ["platform-paths"] = Shared.Ticked(Rules.Platform),
             ["tasks"] = "",
             ["modes"] = Shared.ModeRows(),
             ["platform-files"] = Shared.Ticked(Rules.Platform),
-            ["generated"] = $"`tests/surface.yaml` and `tests/checks.yaml` are written by `{command} surface`, `specrig.md` and `specrig/` by `{command} agents`, and the structure of `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand.",
+            ["generated"] = $"`tests/surface.yaml` and `tests/checks.yaml` are written by `{command} surface`, `specrig.md` and `specrig/` by `{command} agents`, and `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand.",
             ["tool"] = "specrig",
             ["config"] = "`specrig.yaml`",
             ["areas"] = Shared.AreaRows(areas),
@@ -281,10 +281,12 @@ static class Templates
             from the code. A project that rewrites the records in CI and then runs
             `git diff --exit-code` sees a record that fell behind as a diff.
 
+            `dotnet test tests --collect "Code Coverage;Format=cobertura" --results-directory <dir>`
+            records what the cases run of the service's code, for
+            `specrig-cells --coverage <file> .`; the directory stays out of the repository.
+
             `tests/flows.yaml` is what the cases make the service send: every `When` step's
-            call is an input, and what left the service after it is what it sent. Only the
-            `description` fields are written by hand: they survive a rewrite, and one whose
-            step is gone moves to `orphaned` and fails the run until it is moved or deleted.
+            call is an input, and what left the service after it is what it sent.
 
             """;
     }

@@ -1,0 +1,27 @@
+# Generated from the component suite by specrig: every whole run rewrites it.
+specrig: flows/2
+service: neighbours
+inputs:
+  - message: ui the buyer pays
+    branches:
+      - sends:
+          - http POST /payments
+        sent:
+          http POST /payments:
+            - amount
+        cases:
+          - "checkout.feature: A buyer pays"
+          - "checkout.feature: A buyer whose payment is not answered is asked to wait"
+          - "checkout.feature: A refused card leaves the cart as it was"
+outputs:
+  - message: http GET /cart
+    answers:
+      - HTTP 200
+      - HTTP 404
+  - message: http POST /payments
+    fields:
+      - amount
+    answers:
+      - HTTP 201
+      - HTTP 402 card_refused
+      - no answer

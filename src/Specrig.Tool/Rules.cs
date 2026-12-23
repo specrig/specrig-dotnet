@@ -59,7 +59,7 @@ static class Rules
 
     public static readonly Dictionary<string, string[]> Layout = new()
     {
-        ["generated"] = ["tests/surface.yaml", "tests/checks.yaml"],
+        ["generated"] = ["tests/surface.yaml", "tests/checks.yaml", "tests/flows.yaml"],
         ["platform"] = Platform,
         ["cases"] = [Cases],
         ["tests"] = ["tests/"],
@@ -68,7 +68,6 @@ static class Rules
     public static IReadOnlyList<Area> Defaults =>
     [
         new() { Name = "csproj", Paths = ["tests/Specs.csproj"], Modes = ["platform"], Grant = ["redgreen"] },
-        new() { Name = "flows", Paths = ["tests/flows.yaml"], Modes = ["spec", "redgreen", "platform"] },
         new() { Name = "steps", Paths = ["tests/steps/"], Grant = ["platform"] },
     ];
 

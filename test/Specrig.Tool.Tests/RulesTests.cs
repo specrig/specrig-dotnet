@@ -72,10 +72,10 @@ public class RulesTests
         Assert.Equal("`tests/feature/**/*.feature`, and the models of the features in `tests/cells/`", rules.GetProperty("modes").EnumerateArray().Single(m => m.GetProperty("name").GetString() == "spec").GetProperty("allows").GetString());
         var classes = rules.GetProperty("classes").EnumerateArray().ToDictionary(c => c.GetProperty("name").GetString()!, c => Strings(c.GetProperty("patterns")));
         Assert.Equal(["humans", "generated", "platform", "cases", "tests", "production"], classes.Keys);
-        Assert.Equal(["specrig.md", "specrig/", "tests/surface.yaml", "tests/checks.yaml"], classes["generated"]);
+        Assert.Equal(["specrig.md", "specrig/", "tests/rules.md", "tests/surface.yaml", "tests/checks.yaml", "tests/flows.yaml"], classes["generated"]);
         Assert.Equal(Rules.Platform, classes["platform"]);
         var areas = rules.GetProperty("areas").EnumerateArray().ToDictionary(a => a.GetProperty("name").GetString()!);
-        Assert.Equal(["csproj", "flows", "gen", "steps"], areas.Keys);
+        Assert.Equal(["csproj", "gen", "steps"], areas.Keys);
         Assert.Empty(Strings(areas["gen"].GetProperty("modes")));
         Assert.False(areas["steps"].TryGetProperty("modes", out _));
     }

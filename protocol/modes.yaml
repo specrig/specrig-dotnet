@@ -7,8 +7,8 @@ classes:
     what: CONTRIBUTING.md, the humans' own
     patterns: [CONTRIBUTING.md]
   - name: generated
-    what: specrig.md and specrig/, and what else the stack's tool writes
-    patterns: [specrig.md, specrig/]
+    what: specrig.md and specrig/, the page of rules, and what else the stack's tool and the suite write
+    patterns: [specrig.md, specrig/, tests/rules.md]
   - name: platform
     what: the platform's files
   - name: cases
@@ -25,9 +25,9 @@ modes:
     allows: "{{cases}}, and the models of the features in `tests/cells/`"
     brief: >-
       Rule #11 steps 0–2, in specrig/spec.md: read it before the first edit.
-      The model of the feature in tests/cells/ and an answer for each of its cells,
-      the cases and the delta list, the readers and the questions for the owner;
-      hand them over, stop.
+      The model of the feature in tests/cells/, its rules and an answer for each of its
+      cells; the rules and the questions to the owner; the cases and the delta list, the
+      readers; hand them over, stop.
   - name: redgreen
     opens: [tests, production]
     allows: the steps and production code — anything but the cases and the platform's files

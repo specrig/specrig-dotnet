@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
@@ -47,9 +46,8 @@ sealed class Inbound(Trace trace, StandIns standIns) : IStartupFilter
             context.Response.Body = answered;
             response.Position = 0;
             await response.CopyToAsync(answered);
-            var status = failed ? 500 : context.Response.StatusCode;
-            trace.End(call, "in", "http", Name(context), Body(request, context.Request.Query),
-                status >= 400 ? Refusal(status, response.ToArray()) : null, status >= 400 ? null : $"HTTP {status}");
+            var (error, status) = Answers.Http(failed ? 500 : context.Response.StatusCode, response.ToArray());
+            trace.End(call, "in", "http", Name(context), Body(request, context.Request.Query), error, status);
         }
     }
 
@@ -88,25 +86,5 @@ sealed class Inbound(Trace trace, StandIns standIns) : IStartupFilter
             values[name] = new JsonArray([.. value.Select(v => JsonValue.Create(v))]);
         }
         return values;
-    }
-
-    // ASP.NET's own problem types are links to the RFC, which name no refusal.
-    static string Refusal(int status, byte[] body)
-    {
-        var refusal = $"HTTP {status}";
-        try
-        {
-            if (JsonNode.Parse(body) is JsonObject answer
-                && answer["type"] is JsonValue type
-                && type.TryGetValue<string>(out var name)
-                && !Uri.IsWellFormedUriString(name, UriKind.Absolute))
-            {
-                return $"{refusal} {name}";
-            }
-        }
-        catch (JsonException)
-        {
-        }
-        return refusal;
     }
 }

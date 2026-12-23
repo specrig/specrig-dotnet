@@ -53,7 +53,6 @@ specrig: flows/2
 service: shop
 inputs:
   - message: http GET /orders/{id}
-    description: written by hand, kept across rewrites
     fields:
       - page[]
     needs:
@@ -73,9 +72,9 @@ inputs:
           - "orders.feature: An order the shop does not have is refused"
 outputs:
   - message: http GET /invoices/{orderId}
-orphaned:
-  - anchor: http GET /gone
-    description: a description whose input is gone
+    answers:
+      - HTTP 200
+      - HTTP 404 invoice_not_found
 ```
 
 A **message** is the kind and the name: `http GET /orders/{id}`, `grpc /shop.Orders/Get`,
@@ -88,6 +87,9 @@ A **message** is the kind and the name: `http GET /orders/{id}`, `grpc /shop.Ord
 | `event` | the routing key delivered | the routing key published |
 | `command` | a command's verb; a job's class, without its namespace | — |
 | `ui` | a web app's `When` step, as written | — |
+
+A path sent as it is names its values too. Where one of them is new on every run — a key
+in a file storage — so is the record, until the neighbour has a contract with that route.
 
 An **input** is what reached the service while a `When` step acted; what a `Given`
 sets up and a `Then` reads is not one. What left the service after an input, until
@@ -148,16 +150,19 @@ case that sent it. An input's `needs` names, by message it sends, the fields car
 in every case of the answered branches sending the message and in no case of the
 others: anything weaker is the fixtures' habits.
 
-Only the `description` fields are written by hand. They are kept by **anchor** — the
-input's message, or `<message> -> <sends, spelled>` with ` (answered <status>)` or
-` (refused <refusal>)` after it for a branch — and one whose anchor is gone moves to `orphaned`, comes back
-with its anchor, and fails the run meanwhile.
+An output's `answers` are what the neighbour's stand-in answered it in every case, named
+as an input's: `HTTP 200`, `HTTP 404 invoice_not_found`, `NotFound order_not_found`; `OK`
+for a gRPC call that was not refused, `no answer` for an HTTP request left without one.
+An event has none.
 
 A run narrowed to some cases writes nothing: it saw part of the service. Every whole
-run rewrites the record, a failing one included.
+run rewrites the record whole, a failing one included, and nothing in it is written by
+hand.
 
-Inputs are sorted by message, branches by anchor, the sequences of a `together` by
-their spelling, cases, fields, outputs and the keys of `needs` and `sent` by bytes. Keys in a mapping keep the order above.
+Inputs are sorted by message, branches by what they sent, spelled, with
+` (answered <status>)` or ` (refused <refusal>)` after it, the sequences of a
+`together` by their spelling, cases, fields, outputs, answers and the keys of
+`needs` and `sent` by bytes. Keys in a mapping keep the order above.
 
 ## tests/checks.yaml — `specrig: checks/1`
 
@@ -243,12 +248,13 @@ input to the record — so a writer in any language can run the same files.
 | `kind`, `name` | the message, as the table above names it |
 | `step` | what the step that was acting is for: `Context` for a `Given`, `Action` for a `When`, `Outcome` for a `Then` |
 | `request` | the body, decoded; its leaf paths are the fields |
-| `error` | the refusal, named as above |
-| `answered` | the status an HTTP input was answered with, named as above |
+| `error` | the refusal, the service's own or, of an `out` call, the neighbour's, named as above |
+| `answered` | what an HTTP input or an `out` call was answered with, named as above |
 | `round` | the round of answers an `out` call was answered in, from a writer whose stand-ins answer in rounds |
 | `threads` | the thread a record was made on, then the one that started it, and so on as far as the writer knows, from a writer that tells threads apart |
 
 `<name>.trace.json` is a whole run, and `<name>.flows.yaml` the record it comes out
 as, byte for byte. A writer runs every fixture but one holding what it never sees:
 `threads` for a writer that cannot tell threads apart, `round` for one whose
-stand-ins do not answer in rounds, `answered` for one that takes no HTTP input.
+stand-ins do not answer in rounds, `answered` on an input for one that takes no HTTP
+input.

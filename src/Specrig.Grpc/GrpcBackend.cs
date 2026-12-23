@@ -100,6 +100,12 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
         var path = request.RequestUri!.AbsolutePath;
         var call = trace.Begin();
         IMessage? message = null;
+        (string? Error, string? Answered) outcome = default;
+        HttpResponseMessage Refuse(StatusCode code, string? reason)
+        {
+            outcome = Answers.Grpc((int)code, reason);
+            return Status(request, code, reason);
+        }
         try
         {
             var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
@@ -110,7 +116,7 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
                 {
                     violations.Add($"{path}: {Name} serves no such method");
                 }
-                return Status(request, StatusCode.Unimplemented, null);
+                return Refuse(StatusCode.Unimplemented, null);
             }
             var body = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(cancel);
             var encoding = request.Headers.TryGetValues("grpc-encoding", out var named) ? string.Join(",", named) : null;
@@ -120,7 +126,7 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
                 {
                     violations.Add($"{path} came compressed with {encoding ?? "no grpc-encoding"}, which {Name} does not read");
                 }
-                return Status(request, StatusCode.Unimplemented, null);
+                return Refuse(StatusCode.Unimplemented, null);
             }
             try
             {
@@ -132,7 +138,7 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
                 {
                     violations.Add($"{path} sent no readable {method.InputType.Name}: {unreadable.Message}");
                 }
-                return Status(request, StatusCode.Internal, null);
+                return Refuse(StatusCode.Internal, null);
             }
             Declared? reply;
             lock (gate)
@@ -148,16 +154,16 @@ public sealed class GrpcBackend(string origin, params ServiceDescriptor[] servic
                     violations.Add($"{path} answered a {reply.Answer.Descriptor.Name} where {method.Name} answers a {method.OutputType.Name}");
                 }
             }
-            return reply switch
+            if (reply?.Answer is { } answer)
             {
-                null => Status(request, StatusCode.Unimplemented, "unanswered"),
-                { Answer: { } answer } => Message(request, answer),
-                _ => Status(request, reply.Code, reply.Reason),
-            };
+                outcome = Answers.Grpc(0, null);
+                return Message(request, answer);
+            }
+            return reply is null ? Refuse(StatusCode.Unimplemented, "unanswered") : Refuse(reply.Code, reply.Reason);
         }
         finally
         {
-            trace.End(call, "out", "grpc", path, message is null ? null : JsonNode.Parse(JsonFormatter.Default.Format(message)));
+            trace.End(call, "out", "grpc", path, message is null ? null : JsonNode.Parse(JsonFormatter.Default.Format(message)), outcome.Error, outcome.Answered);
         }
     }
 

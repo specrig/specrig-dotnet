@@ -90,7 +90,7 @@ not have, fails the stack's own test.
 | `writer` | the stack's command that writes `specrig.md`: `npx --no specrig agents` | |
 | `version` | the tool that writes it, with its version: `@specrig/web 0.4.0` | |
 | `cut` | what a case may stand in for, read before the cycle — specrig-go's `replacements.allow`, specrig-dotnet's `tests/internal/Harness.cs` | |
-| `validate` | what runs after every edit | |
+| `validate` | what runs after every edit: the cases of what it changes, with the command that runs one file of them, or less, never the whole suite | |
 | `boundary` | why the platform boundary holds with the rule off | |
 | `spec-paths` | the paths of the person writing the specification | |
 | `platform-paths` | the paths of the person who owns the platform | |

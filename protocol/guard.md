@@ -32,32 +32,9 @@ starts with `{`, so what a launcher prints first does not count:
 Patterns are relative to the service, as everywhere here. A marker the tool does not
 accept — see [Areas](#areas) — is `Error: <what>` and exit 1, and a plugin refuses
 the service's edits with it until the marker holds, save the marker itself in
-platform mode, where it is fixed. Rules of a version a plugin does not read are a tool that did
-not run: the plugin says so, and leaves the service's edits unchecked.
-
-## Before rules
-
-A tool older than `rules` answers `Unknown command "rules"` and exits non-zero, and a
-plugin asks it the commands rules/1 replaced instead:
-
-```
-<tool> guard <mode> <path> [--grant <area>]...
-<tool> mode <mode>
-<tool> grant <mode> [<area>]
-```
-
-| command | answers |
-|---|---|
-| `guard` | exit 0 and nothing printed: the edit is allowed. Exit 0 and a line starting `unclaimed:`: the path is outside the service and no area of it names it — not this service's to decide. Exit 1 and `Error: <reason>`: refused, the reason naming every way to the path |
-| `mode` | `Mode: <name>`, the mode's brief, `May be edited: <allows>.` — the text a plugin shows the agent when the human switches |
-| `grant` | with no area, the areas the mode opens on their own and those it takes as a grant; with one, `Grant: <area>, on top of <mode> mode, until the mode changes.` and `May also be edited: <paths>.`, or `Error: <why not>` |
-
-`<path>` is absolute, or relative to the service. A mode, an area or an argument the
-tool does not know is `Error: <what>` and exit 1 — save a `--grant` to `guard` naming
-no area of this service, which opens nothing and is no error: a plugin passes the
-session's grants to every service the task names. A tool older than these too
-answers `Unknown command "<command>"`, and a plugin takes that for a service with no
-modes yet and lets its edits through.
+platform mode, where it is fixed. A tool that does not run, does not know `rules`, or
+prints a version of them the plugin does not read leaves the service's edits unchecked,
+and the plugin says so.
 
 ## The verdict
 
@@ -65,8 +42,8 @@ A path is checked in this order, and the first rule that speaks decides:
 
 1. **`CONTRIBUTING.md`** at the service's root: refused in every mode, with no way
    to it. It is the humans'.
-2. **Generated** — `specrig.md`, `specrig/`, or a path of the layout's `generated` class:
-   refused in every mode, with no way to it. The stack's tool writes it.
+2. **Generated** — `specrig.md`, `specrig/`, `tests/rules.md`, or a path of the layout's
+   `generated` class: refused in every mode, with no way to it. A tool or the suite writes it.
 3. **An area** that claims the path, the most specific one:
    - granted, in a mode the area takes grants in: allowed;
    - with `modes`: allowed in exactly those; the ways are those modes and the
@@ -75,7 +52,7 @@ A path is checked in this order, and the first rule that speaks decides:
      grants add ways to it;
    - without `modes`, outside the service: only a grant opens it.
 4. **Inside the service**, no area: the path's class, and the modes that open it.
-5. **Outside**, no area: `unclaimed`.
+5. **Outside**, no area: `unclaimed`, not this service's to decide.
 
 A mode that `includes` others in [modes.yaml](modes.yaml) — `auto` includes `spec`
 and `redgreen` — is each of them to an area: an area open in one is open in it, and
@@ -101,7 +78,7 @@ the paths every stack shares.
 | class | open in |
 |---|---|
 | `humans` — `CONTRIBUTING.md` | no mode |
-| `generated` — `specrig.md` and `specrig/`, and what else the stack's tool writes | no mode |
+| `generated` — `specrig.md` and `specrig/`, `tests/rules.md`, and what else the stack's tool and the suite write | no mode |
 | `platform` | platform |
 | `cases` — `tests/cells/`, the models of the features, and the cases | spec, auto |
 | `tests` — the rest of the suite | redgreen, auto |
@@ -174,11 +151,14 @@ The rules are the protocol; holding the mode is the plugin's. The specrig plugin
 Claude Code, [specrig](https://github.com/specrig/specrig), is one: it reads a
 service's `rules` once a session and again when its marker changes; the human
 switches with `/specrig:<mode>` and grants with `/specrig:allow <area>`, one mode
-holds for every service the task names, a service the task does not name is closed
-whole, every service is in redgreen until the human switches a mode — and a switch
+and its grants hold for every service the task names — a grant naming no area of one
+opens nothing there — a service the task does not name is closed whole, every service is in redgreen until the human switches a mode — and a switch
 to redgreen says whether it is the approval, which it is only from spec mode — and
-an edit the rules refuse is refused before it happens, with the reason. A switch
-names, for each service, the file under `specrig/` of the step it opens, and
-`/specrig:audit` hands the agent the service's `specrig/audit.md` and changes no mode.
+an edit the rules refuse is refused before it happens, with the reason. It keeps what was
+approved past the session, on the human's machine: a later session goes on from it, or
+gives the approval an earlier one asked for, and a hand-over names what has changed
+since. A switch also asks for a line at the hand-over that counts what each check of the step
+found, and `/specrig:found` adds the lines up. A switch names, for each service, the file under `specrig/` of the step it opens,
+and `/specrig:audit` hands the agent the service's `specrig/audit.md` and changes no mode.
 Without a plugin the agent reads the same tables in `specrig.md` and holds the
 boundary itself.

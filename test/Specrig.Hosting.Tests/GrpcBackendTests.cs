@@ -8,13 +8,14 @@ namespace Specrig.Hosting.Tests;
 
 public class GrpcBackendTests
 {
+    readonly Trace trace = new();
     readonly GrpcBackend customers = new("https://customers.shop.test", Shop.Customers.Customers.Descriptor);
     readonly GrpcChannel channel;
     readonly Customers.CustomersClient client;
 
     public GrpcBackendTests()
     {
-        ((IStandIn)customers).Attach("Customers", new Trace(), () => "");
+        ((IStandIn)customers).Attach("Customers", trace, () => "");
         channel = GrpcChannel.ForAddress(customers.Origin, new GrpcChannelOptions { HttpHandler = new StandIns([customers]).Handler() });
         client = new Customers.CustomersClient(channel);
     }
@@ -27,6 +28,17 @@ public class GrpcBackendTests
         var refused = await Assert.ThrowsAsync<RpcException>(async () => await client.OfOrderAsync(new OrderRef { Order = 7 }));
 
         Assert.Equal((StatusCode.NotFound, "CUSTOMER_GONE"), (refused.StatusCode, refused.GetRpcStatus()?.GetDetail<Google.Rpc.ErrorInfo>()?.Reason));
+    }
+
+    [Fact]
+    public async Task A_call_is_traced_with_what_it_was_answered()
+    {
+        customers.Reply("OfOrder", new Customer { Name = "Ann" });
+        await client.OfOrderAsync(new OrderRef { Order = 7 });
+        customers.Fail("OfOrder", StatusCode.NotFound, "CUSTOMER_GONE");
+        await Assert.ThrowsAsync<RpcException>(async () => await client.OfOrderAsync(new OrderRef { Order = 8 }));
+
+        Assert.Equal([("OK", null), (null, "NotFound customer_gone")], trace.Records.Select(r => (r.Answered, r.Error)));
     }
 
     [Fact]

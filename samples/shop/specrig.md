@@ -1,96 +1,94 @@
 # specrig.md
 
 How an agent works in this service under specrig: Rule #11, and how the suite runs.
-`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.5.3, and an edit here is lost on the next
+`dotnet run --project ../../src/Specrig.Tool -- agents` writes this file with `Specrig.Tool` 0.6.0, and an edit here is lost on the next
 run; `AGENTS.md` beside it is the service's own.
 
-**Read `CONTRIBUTING.md` first, if it exists.** It holds service-specific
-instructions — business rules, custom commands, known quirks — and it overrides
-this file wherever the two disagree, Rule #11 included. `dotnet run --project ../../src/Specrig.Tool -- agents` never touches it,
-and it belongs to the humans who own the service: when you learn something that
-belongs there — a convention you had to infer, a quirk that cost you a wrong turn —
-quote what you would write, and do not write it.
+**Read `CONTRIBUTING.md` first, if it exists.** It belongs to the humans who own the
+service, and it overrides this file wherever the two disagree, Rule #11 included. When you
+learn something that belongs there — a convention you had to infer, a quirk that cost you a
+wrong turn — quote what you would write, and do not write it.
 
 ## The short version
 
-- **Three steps, and you stop after each one.** Cases → *hand over and wait* →
-  red-green, with `tests/internal/Harness.cs` read before any of them. Being asked for one step is not
-  being asked for the next, and an answer you get inside a step is not the next
-  step either. In auto mode you leave each step yourself and hand over once, at the
-  end (Rule #11, Auto mode).
+- **Three steps, and you stop after each one.** The model of the feature and its
+  cases → *hand over and wait* → red-green, with `tests/internal/Harness.cs` read before any of them. No
+  production code before the cases are approved. In auto mode you leave each step
+  yourself, change no behaviour before the red run, and hand over once, at the end.
 - **Every edit is made in the mode on, and only the human switches it** —
-  redgreen until they do. Edit only what it allows; a refusal is a stop: name the
-  mode that allows it and ask (Rule #11, Modes).
-- **Three things you do not write.** The platform's files (platform mode only),
-  `CONTRIBUTING.md` (the humans'), and production code before the cases are
-  approved, or in auto mode before their red run. None of them appears in the diff
-  of a specification task.
-- **One stop-and-report.** What a case may stand in for is given: when it does
-  not fit the case, name what you need and hand it back. Working around it is the
-  move that destroys the suite's meaning.
-- **A case reads with the comments closed.** What happens, to whom and how it ends
-  is in its title and steps; why, in the description under the title
-  (`specrig/spec.md`, Writing the cases).
-- **What the requirements leave out is found, not waited for.** Before the cases,
-  a model of the service in `tests/cells/` and an answer for each of its cells,
-  committed with the cases; before the hand-over,
-  two readers and the questions for the owner (`specrig/spec.md`, Completing the
-  requirements).
-- **After every edit,** `dotnet test tests`.
+  redgreen until they do. A refusal is a stop.
+- **What a case may stand in for is given.** When it does not fit the case, name what
+  you need and hand it back: working around it destroys the suite's meaning.
+- **After every edit,** the cases of what it changes, `dotnet test tests --filter "FeatureTitle=<title>"`; the whole suite once, before the hand-over.
+- **Before what takes minutes,** say how many: the human may leave.
 
 ## Rule #11 — specification before code
 
 ### Whether this rule applies here
 
-It is a convention, and this service may decline it. `CONTRIBUTING.md` overrides
-this file, so a paragraph there switching the workflow off is authoritative and
-you follow it — the person who owns the repository decides how they want an agent
-to work in it, and that is not this file's call.
-
-**It has to be about this rule.** Remarks about pace — "we move fast here", "tests
-come after", a short deadline in the task — are not an opt-out, and without one this
-rule is in force. **It is not yours to write:** an agent that writes its own exemption
-into `CONTRIBUTING.md` has not found one.
+A paragraph in `CONTRIBUTING.md` switching the workflow off is authoritative, and you
+follow it. **It has to be about this rule:** "we move fast here", "tests come after" or a
+short deadline in the task is not an opt-out. **It is not yours to write.**
 
 **The platform boundary does not fall with it.** What `tests/internal/Harness.cs` stands in for is held by the suite itself — a request to an origin it does not name fails the case — not by this rule, and with the rule off you may no more widen it than here.
 
 ### Who decides what
-
-Two roles, and this rule is written for the first one.
 
 | | owns | in this repository |
 |---|---|---|
 | the person writing the specification | the cases and the models of the features, the steps, the red-green loop | `tests/feature/`, `tests/cells/`, `tests/steps/` |
 | the person who owns the platform | what a case may stand in for, and the harness | `tests/internal/`, `tests/Specs.csproj`, `tests/reqnroll.json`, `dotnet-tools.json`, `.config/dotnet-tools.json`, `specrig.yaml`, `AGENTS.md`, `CLAUDE.md` |
 
-**You work for the first.** The platform is a given: read it, use it, and when it
-does not fit the case, say so and stop. Changing a seam to make a case pass
-substitutes your judgement for the platform owner's, in the one place where the
-whole suite's meaning is fixed.
+**You work for the first,** and the platform is a given.
 
 ### Which task this is
 
 | task | what to do |
 |---|---|
-| a feature, or a **design defect** — an internal contradiction in behaviour that was specified | the full cycle, whose steps "Where each step is written" names |
+| a feature, or a **design defect** — an internal contradiction in behaviour that was specified | the full cycle |
 | a **rewrite of cases** that changes no behaviour | the full cycle, with every case proved as Green in `specrig/redgreen.md` says: none goes red by itself |
 | a **code defect** at the level of a function — code that broke, not behaviour that was contradictory | a test where the defect is, then the fix. None of the cycle |
-| a **spike** — the requirements are a sketch and the point is to find out what is possible | exempt from the cycle, but its output is a specification, not merged code. The spike's code is thrown away and rewritten through the cycle |
+| a **spike** — the requirements are a sketch and the point is to find out what is possible | exempt from the cycle: its output is a specification, and its code is thrown away and rewritten through the cycle |
 
 Which kind a task is, is the human's call when it is not obvious.
 
-**The cycle has three steps and you stop after each one.** Read `tests/internal/Harness.cs` first and
-check that it covers what the contract needs; write the cases; hand them over and
-wait; only then red-green — the steps, then the code. A stop is where a person can
-change the answer for the price of a conversation instead of a rewrite.
+**A defect people met went past every check.** Name at the hand-over the cell of a model that
+should have asked about it, or say that no kind of cell does.
+
+**The cycle** is the three steps above, once `tests/internal/Harness.cs` is seen to cover what the contract
+needs. Being asked for one step is not being asked for the next, and an answer to your
+question — "add it", "do B" — settles a row, not the step: the human leaves a step by
+switching the mode.
+
+### Which find comes first
+
+Defects, gaps and questions are listed by how one gets there, not by the loss alone. Say of
+each who does what, step by step, until it happens, and put it in the first group that fits:
+
+1. **in ordinary use** — a user, a caller or a timer does what they always do;
+2. **when something fails or overlaps** — a lost connection, a repeat by a client or a
+   queue, a second tab, two at once;
+3. **only past the interface** — by a request no page or caller of its own sends.
+
+The group is the priority, so only the first holds the highest. Inside a group, what cannot
+be undone comes first. A find by which nobody loses money, data or work goes after all three,
+however often it happens: a wrong word or number on the screen, a step a reload gives back.
+
+**What stands in the way counts once a case holds it:** a locked button puts a second
+payment in the third group when you name its case and have looked for a way round it that is
+no attack, such as a repeat after a lost connection. With no case, say so and leave the find
+where it would be without the button.
+
+**Someone after other people's money or data needs no interface:** what they would gain by
+is in the first group. A find whose path you cannot tell says so and is not in the first.
+None is dropped for coming last.
 
 ### Modes
 
-Every edit is made in a mode, and **only the human switches it** — by a command
-where the tool has one, otherwise by naming the mode in words: "spec mode",
-"platform mode". One mode holds for every service the task names, a service the
-task does not name is closed whole, and with no mode switched on every service is in
-redgreen.
+**Only the human switches the mode** — by a command where the tool has one, otherwise by
+naming the mode in words: "spec mode", "platform mode". One mode holds for every service
+the task names, a service the task does not name is closed whole, and with no mode
+switched on every service is in redgreen.
 
 | mode | may be edited |
 |---|---|
@@ -100,77 +98,53 @@ redgreen.
 | auto | `tests/feature/**/*.feature`, the models of the features in `tests/cells/`, the steps and production code — anything but the platform's files |
 
 The platform's files are `tests/internal/`, `tests/Specs.csproj`, `tests/reqnroll.json`, `dotnet-tools.json`, `.config/dotnet-tools.json`, `specrig.yaml`, `AGENTS.md`, `CLAUDE.md`. `CONTRIBUTING.md` is edited in no mode.
-`tests/surface.yaml` and `tests/checks.yaml` are written by `dotnet run --project ../../src/Specrig.Tool -- surface`, `specrig.md` and `specrig/` by `dotnet run --project ../../src/Specrig.Tool -- agents`, and the structure of `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand.
+`tests/surface.yaml` and `tests/checks.yaml` are written by `dotnet run --project ../../src/Specrig.Tool -- surface`, `specrig.md` and `specrig/` by `dotnet run --project ../../src/Specrig.Tool -- agents`, and `tests/flows.yaml` by every whole run of the suite, in any mode, and never by hand. `tests/rules.md`, the page of rules, is written by `specrig-cells --rules`.
 
 An **area** is a named set of paths, open in its own modes or by a grant the human
 gives by name until the mode changes; a grant covers exactly the area it names. The
 defaults are specrig's, and `specrig.yaml` declares the rest under `agents.areas`;
-after a change there, `dotnet run --project ../../src/Specrig.Tool -- agents` rewrites this file, so the table below follows it.
-This service has:
+after a change there, `dotnet run --project ../../src/Specrig.Tool -- agents` rewrites this file. This service has:
 
 | area | paths | open in | granted in |
 |---|---|---|---|
 | csproj | `tests/Specs.csproj` | platform | redgreen |
-| flows | `tests/flows.yaml` | spec, redgreen, platform | — |
 | steps | `tests/steps/` | as the table says | platform |
 
 **An edit the mode does not allow is refused, and a refusal is a stop.** The specrig
 plugin refuses it before it happens, where your agent has one; without it, the
-tables above are yours to hold. Name the mode or the grant the refusal says would
-allow the edit, and ask the human. Leaving a step of the cycle is the human's call,
-made by switching the mode: being asked for one step is not being asked for the
-next, and an answer to your question — "add it", "do B" — settles a row, not the
-step.
+tables above are yours to hold. Name the mode or the grant that would allow the edit, and
+ask the human. When none does, quote the `agents.areas` entry for `specrig.yaml` that would:
+its name, the paths, and the modes it opens in or is granted in. Adding it is the platform
+owner's, in platform mode.
 
 **A step edited on the `steps` grant follows a platform change and nothing else.**
-Hand over which cases were red and which green before the change and after it:
-they match. A case that changed colour means the edit was not a migration, and it
-goes back to the human as a change to what the case checks. A contract another
-service reads is changed in spec mode, because it is part of what gets approved.
-
-**When no mode and no grant fits the work,** say which path you need and in which
-mode, and quote the `agents.areas` entry for `specrig.yaml` that would allow it — its
-name, paths, and the modes it opens in or is granted in. Adding it is the platform
-owner's, in platform mode; the quote is what lets them decide in one read.
+Hand over which cases were red and which green before the change and after it: a case that
+changed colour goes back to the human as a change to what the case checks. A contract
+another service reads is changed in spec mode.
 
 ### Auto mode
 
-Auto mode is the whole cycle without a stop, reviewed all at once at the end. Only
-the human switches it on; nothing here offers it, and no refusal names it.
-Everything in this rule holds but two things. Each step is left by you: the
-order is the same — the cases and the delta list, the steps, the red run, the code.
-And nothing is frozen: a case or a step may change after the red run. Every area
-open in spec or redgreen in the table above is open in auto too, and every grant
-taken in either is taken in auto.
+The whole cycle without a stop, reviewed at the end. Only the human switches it on;
+nothing here offers it, and no refusal names it. Two things differ: you leave each step
+yourself, in the same order, and nothing is frozen, so a case or a step may change after the
+red run. Every area open in spec or redgreen is open in auto, and a grant the human may give
+in either they may give in auto.
 
-What each stop would have shown goes into one hand-over at the end:
+One hand-over at the end holds all that `specrig/spec.md` and `specrig/redgreen.md` ask to
+be handed over at each stop, and every case and step changed after the red run, with why.
 
-- the delta list, the model of the service in `tests/cells/`, and the questions
-  still open;
-- what the readers found, the estimate of what is left, and what the cold read
-  doubted;
-- the cases that were red before the code and why each was, and their number
-  against the known defects;
-- the proof for a case that was never red;
-- each production file in the diff, named by the case that went red on it;
-- what each `Then` this task bound or changed asserts;
-- every case and every step changed after the red run, and why.
-
-The merge request carries the specification and the code together, says it was
-made in auto mode, and is approved after the fact. The platform's files stay
-closed: what a case may stand in for is not the agent's to change.
+The merge request carries the specification and the code together, says it was made in
+auto mode, and is approved after the fact.
 
 ### Where each step is written
 
-The steps are in files beside this one, written by the same command. Read the one
-for the mode on before its first edit — the answer to the human's switch names it
-too — and the other when the mode changes.
+Read the file for the mode on before its first edit, and the other when the mode changes:
 
-| file | what | read in |
-|---|---|---|
-| `specrig/spec.md` | steps 0–2: the model of the service, the cases and the delta list, the readers, verification and approval, what the merge request carries | spec, auto |
-| `specrig/redgreen.md` | step 3: the red run and green, changing an approved specification | redgreen, auto |
-| `specrig/audit.md` | an audit of the cases written, and a review of a feature for completeness | when the human asks for one, in any mode |
+- `specrig/spec.md` in spec and auto — steps 0–2: the model, the cases, their approval;
+- `specrig/redgreen.md` in redgreen and auto — step 3: the red run, green, changing an
+  approved specification;
+- `specrig/audit.md` in any mode, when the human asks for an audit of the cases written or a
+  review of a feature for completeness.
 
 ## Running
 
@@ -179,7 +153,9 @@ it; `dotnet run --project ../../src/Specrig.Tool -- surface` rewrites `tests/sur
 from the code. A project that rewrites the records in CI and then runs
 `git diff --exit-code` sees a record that fell behind as a diff.
 
+`dotnet test tests --collect "Code Coverage;Format=cobertura" --results-directory <dir>`
+records what the cases run of the service's code, for
+`specrig-cells --coverage <file> .`; the directory stays out of the repository.
+
 `tests/flows.yaml` is what the cases make the service send: every `When` step's
-call is an input, and what left the service after it is what it sent. Only the
-`description` fields are written by hand: they survive a rewrite, and one whose
-step is gone moves to `orphaned` and fails the run until it is moved or deleted.
+call is an input, and what left the service after it is what it sent.

@@ -82,6 +82,23 @@ public class BackendTests
     }
 
     [Fact]
+    public async Task A_request_is_traced_with_what_it_was_answered()
+    {
+        shop.Reply("GET", "/items/1", 200, new { id = "1" });
+        shop.Reply("GET", "/items/2", 404, new { type = "item_not_found" });
+        shop.TimeOut("GET", "/items/3");
+
+        await client.GetAsync("https://shop.test/items/1");
+        var refused = await client.GetAsync("https://shop.test/items/2");
+        await Assert.ThrowsAsync<TaskCanceledException>(() => client.GetAsync("https://shop.test/items/3"));
+
+        Assert.Contains("item_not_found", await refused.Content.ReadAsStringAsync());
+        Assert.Equal(
+            [("HTTP 200", null), (null, "HTTP 404 item_not_found"), (null, "no answer")],
+            trace.Records.Select(r => (r.Answered, r.Error)));
+    }
+
+    [Fact]
     public async Task A_request_to_an_origin_no_stand_in_takes_fails_and_is_kept()
     {
         var standIns = new StandIns([shop]);

@@ -9,14 +9,6 @@ namespace Specrig;
 
 static class Grpc
 {
-    // As Go's codes.String() spells them, so that a refusal reads the same in either record.
-    static readonly string[] codes =
-    [
-        "OK", "Canceled", "Unknown", "InvalidArgument", "DeadlineExceeded", "NotFound", "AlreadyExists", "PermissionDenied",
-        "ResourceExhausted", "FailedPrecondition", "Aborted", "OutOfRange", "Unimplemented", "Internal", "Unavailable", "DataLoss",
-        "Unauthenticated",
-    ];
-
     // The body is copied as the server reads it, not read ahead of it: a stream would wait on a reader that never comes.
     public static async Task Record(Trace trace, HttpContext context, RequestDelegate next)
     {
@@ -40,13 +32,12 @@ static class Grpc
     {
         var trailers = context.Features.Get<IHttpResponseTrailersFeature>()?.Trailers;
         string? Read(string name) => trailers?[name].FirstOrDefault() ?? context.Response.Headers[name].FirstOrDefault();
-        if (!int.TryParse(Read("grpc-status"), out var code) || code == 0)
+        if (!int.TryParse(Read("grpc-status"), out var code))
         {
             return null;
         }
-        var name = code < codes.Length ? codes[code] : code.ToString();
         var details = Read("grpc-status-details-bin");
-        return details is null || Reason(Convert.FromBase64String(Padded(details))) is not { } reason ? name : $"{name} {reason.ToLowerInvariant()}";
+        return Answers.Grpc(code, details is null ? null : Reason(Convert.FromBase64String(Padded(details)))).Error;
     }
 
     static JsonNode? First(HttpContext context, byte[] body)

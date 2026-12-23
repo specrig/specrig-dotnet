@@ -31,6 +31,8 @@ public class RunsTests
 
     static IReadOnlyList<Record> Paid() => [new Record(1, "in", "http", "POST /payments", "Action")];
 
+    static string Written(params string[] cases) => Flows.Encode(Flows.Build("shop", cases.Select(c => new Run(c, Paid()))));
+
     static (string, string)[] In(string currency) => [("currency", currency)];
 
     [Fact]
@@ -42,8 +44,7 @@ public class RunsTests
         Assert.Empty(runs.Add("shop", "Paying", "A refused payment is not taken", In("EUR"), Paid()));
         Assert.Empty(runs.Add("shop", "Paying", "A refused payment is not taken", In("USD"), Paid()));
 
-        Assert.Equal(["pay.feature: A refused payment is not taken", "pay.feature: The customer pays"],
-            Assert.Single(Flows.Read(FlowsFile)!.Inputs[0].Branches).Cases);
+        Assert.Equal(Written("pay.feature: A refused payment is not taken", "pay.feature: The customer pays"), File.ReadAllText(FlowsFile));
     }
 
     [Fact]
@@ -64,8 +65,7 @@ public class RunsTests
         Assert.Empty(runs.Add("shop", "Paying", "Paying in <currency>", In("EUR"), Paid()));
         Assert.Empty(runs.Add("shop", "Paying", "Paying in <currency>", In("USD"), Paid()));
 
-        Assert.Equal(["pay.feature: Paying in EUR", "pay.feature: Paying in USD"],
-            Assert.Single(Flows.Read(FlowsFile)!.Inputs[0].Branches).Cases);
+        Assert.Equal(Written("pay.feature: Paying in EUR", "pay.feature: Paying in USD"), File.ReadAllText(FlowsFile));
     }
 
     [Fact]
@@ -91,8 +91,7 @@ public class RunsTests
         Assert.Empty(runs.Add("shop", "Оплата", "Отказ в оплате в <валюта>", [("валюта", "EUR")], Paid()));
         Assert.Empty(runs.Add("shop", "Оплата", "Отказ в оплате в <валюта>", [("валюта", "USD")], Paid()));
 
-        Assert.Equal(["pay.feature: Клиент платит", "pay.feature: Отказ в оплате в EUR", "pay.feature: Отказ в оплате в USD"],
-            Assert.Single(Flows.Read(FlowsFile)!.Inputs[0].Branches).Cases);
+        Assert.Equal(Written("pay.feature: Клиент платит", "pay.feature: Отказ в оплате в EUR", "pay.feature: Отказ в оплате в USD"), File.ReadAllText(FlowsFile));
     }
 
     [Fact]
@@ -175,22 +174,5 @@ public class RunsTests
 
         runs.Add("shop", "Paying", "A refused payment is not taken", In("EUR"), Paid());
         Assert.True(File.Exists(FlowsFile));
-    }
-
-    [Fact]
-    public void A_description_that_lost_its_anchor_fails_the_case_that_ended_the_run()
-    {
-        File.WriteAllText(FlowsFile, Flows.Encode(new Flows.Doc
-        {
-            Service = "shop",
-            Inputs = [new() { Message = "http GET /gone", Description = "Витрина" }],
-        }));
-        var runs = Of(Paying);
-
-        Assert.Empty(runs.Add("shop", "Paying", "The customer pays", [], Paid()));
-        Assert.Empty(runs.Add("shop", "Paying", "A refused payment is not taken", In("EUR"), Paid()));
-        Assert.Contains("lost their anchor", Assert.Single(runs.Add("shop", "Paying", "A refused payment is not taken", In("USD"), Paid())));
-
-        Assert.Equal("http GET /gone", Assert.Single(Flows.Read(FlowsFile)!.Orphaned!).Anchor);
     }
 }

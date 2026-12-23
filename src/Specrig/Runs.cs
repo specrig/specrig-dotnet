@@ -18,9 +18,11 @@ public sealed class Runs(Features features, string file)
         lock (gate)
         {
             runs.Add(new Run(found.Label, records));
-            return left.Remove(found) && left.Count == 0 && Flows.Write(file, service, runs) > 0
-                ? ["tests/flows.yaml: some descriptions lost their anchor — delete them or move them under the input or branch they belong to now; this case only ended the run"]
-                : [];
+            if (left.Remove(found) && left.Count == 0)
+            {
+                Flows.Write(file, service, runs);
+            }
+            return [];
         }
     }
 }

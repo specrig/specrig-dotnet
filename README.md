@@ -539,6 +539,8 @@ them beside the others; [protocol/records.md](protocol/records.md) is what
 every writer agrees on. Each is rewritten by what has its source, and nothing compares it on the
 way: a project that rewrites them in CI and then runs `git diff --exit-code` sees a
 record that fell behind as a diff.
+[What else is worth running there](https://github.com/specrig/specrig-go#in-ci)
+is the same for every stack.
 
 **`tests/surface.yaml`** lists what the code can serve, consume, publish and
 call; `dotnet specrig surface` writes it. It is read from the
@@ -586,9 +588,7 @@ Every whole run rewrites it, a failing one included; a run narrowed by `--filter
 writes nothing, which the harness tells by the scenarios that ran against the
 scenarios in `tests/feature/`, row by row of an outline's examples, each file read
 by the keywords of its `# language:` line, English where it has none; one that ran and
-is not among them fails, and the record does not hold it. Only the `description` fields are written by hand:
-they survive a rewrite, and one whose step is gone moves to `orphaned`, comes back
-with its step, and fails the case that ends the run meanwhile.
+is not among them fails, and the record does not hold it.
 
 ## The protocol
 
@@ -610,14 +610,13 @@ whole cycle without a stop for a human who reviews it all at once.
 
 The platform's files are `tests/internal/`, `tests/Specs.csproj`,
 `tests/reqnroll.json`, `.config/dotnet-tools.json`, `specrig.yaml`, `AGENTS.md` and
-`CLAUDE.md`; `specrig.md`, `specrig/`, `tests/surface.yaml` and `tests/checks.yaml`
-are generated and open in no mode. An **area** is a named set of paths, opened in its
-own modes or granted by the human on top of one:
+`CLAUDE.md`; `specrig.md`, `specrig/`, `tests/rules.md`, `tests/surface.yaml`,
+`tests/checks.yaml` and `tests/flows.yaml` are generated and open in no mode. An **area** is a named set of
+paths, opened in its own modes or granted by the human on top of one:
 
 | area | paths | open in | granted in |
 |---|---|---|---|
 | `csproj` | `tests/Specs.csproj` | platform | redgreen — a package a step needs is not a platform change |
-| `flows` | `tests/flows.yaml` | every mode — the run writes it, a description is written by hand | — |
 | `steps` | `tests/steps/` | as the table says | platform — steps that follow a harness change |
 
 `specrig.yaml` declares the service's own under `agents.areas`, and replaces a
@@ -656,14 +655,14 @@ are let through, and the plugin says so once.
 ### The model of a feature
 
 Before the cases, spec mode writes the model of the feature to `tests/cells/`,
-one file a feature, committed with the cases: what the feature touches, and an
-answer to each of its cells — a case, another cell, a fact, out of scope, or a
+one file a feature, committed with the cases: the rules it keeps, what it touches, and
+an answer to each of its cells — a case, another cell, a fact, out of scope, or a
 question for the owner. `specrig-cells`, released with
 [specrig-go](https://github.com/specrig/specrig-go/releases) for macOS, Linux and
 Windows with `checksums.txt`, adds the cells of what the feature touches from
 `tests/surface.yaml` and fails while a cell has no answer, a case it names does not
-exist, an `as` names nothing, an `out` does not say whose it is or a question is
-open; with no file named it checks every model of the
+exist, an `as` names nothing, an `out` does not say whose it is, no rule is written or
+a question is open; with no file named it checks every model of the
 service, as the protocol's
 [cells.md](https://github.com/specrig/protocol/blob/main/cells.md) says:
 
@@ -685,6 +684,41 @@ service's directory:
 ```bash
 specrig-cells .
 ```
+
+Where the neighbours are in the same repository, `specrig-cells --system <root> .`
+also asks about each refusal their cases and the service's disagree on.
+
+```bash
+dotnet test tests --collect "Code Coverage;Format=cobertura" --results-directory <dir>
+```
+
+records what the cases run of the service's code, with the collector the test SDK brings;
+`specrig-cells --coverage <file> .` then asks about each place no case ran in the code a
+model names, and lists the rest.
+
+```bash
+specrig-cells --breaks --since main --first "dotnet test tests --filter FeatureTitle=Refunds" \
+  . -- dotnet test tests
+```
+
+asks what the cases check: it makes each condition the branch changed always true and always
+false and names those no case noticed. Each break runs on the feature's own cases, the command
+of `--first`, and on the whole suite only where they stay green; one a case noticed is not run
+again while the function around it and the tests' lines stand. Without `--since` it
+breaks the code the models name, and with `--coverage <file>` it leaves out what no case ran,
+which has its question already. The files stay as they are and the service is not copied:
+the compiler is given the broken text in the file's place, and one more run at the end builds
+the service whole again. With the suite in a container the tool runs there too.
+`specrig-cells --swap <file>=<other> . -- dotnet test tests` runs the suite once on a break of your
+own.
+
+```bash
+specrig-cells --rules tests/rules.md .
+```
+
+writes one page from the models and the cases: the rules of every feature, what the
+owner decided, the open questions, and the answers to one kind of cell side by side.
+It is what a reviewer reads first, as a diff, and no mode opens it.
 
 ## Limits
 
@@ -724,8 +758,6 @@ specrig-cells .
   through.
 - `tests/surface.yaml` reads what the table above names: a request through a
   library it does not, MassTransit or Kafka say, is not in it.
-- A description that lost its anchor fails the run with an assembly cleanup
-  failure; why, the test logger says only at `detailed` verbosity.
 
 ## Development
 

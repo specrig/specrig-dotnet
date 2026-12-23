@@ -1,6 +1,4 @@
 using System.Text.Json.Nodes;
-using YamlDotNet.Serialization;
-using YamlDotNet.Serialization.NamingConventions;
 
 namespace Specrig;
 
@@ -10,9 +8,7 @@ public static class Flows
 {
     public const string Format = "flows/2";
 
-    const string Header =
-        "# Generated from the component suite by specrig: every whole run rewrites the\n" +
-        "# structure; only the description fields are yours.\n";
+    const string Header = "# Generated from the component suite by specrig: every whole run rewrites it.\n";
 
     public sealed class Doc
     {
@@ -20,18 +16,14 @@ public static class Flows
         public string Service { get; set; } = "";
         public List<Input> Inputs { get; set; } = [];
         public List<Output>? Outputs { get; set; }
-        public List<Orphan>? Orphaned { get; set; }
     }
 
     public sealed class Input
     {
         public string Message { get; set; } = "";
-        public string? Description { get; set; }
         public List<string>? Fields { get; set; }
         public SortedDictionary<string, List<string>>? Needs { get; set; }
         public List<Branch> Branches { get; set; } = [];
-
-        internal string Anchor => Message;
     }
 
     public sealed class Branch
@@ -40,11 +32,10 @@ public static class Flows
         public SortedDictionary<string, List<string>>? Sent { get; set; }
         public string? Answered { get; set; }
         public string? Refused { get; set; }
-        public string? Description { get; set; }
         public List<string> Cases { get; set; } = [];
 
-        internal string AnchorIn(Input input) =>
-            $"{input.Message} -> {string.Join(", ", Sends ?? [])}" + (Refused, Answered) switch
+        internal string Spelled =>
+            string.Join(", ", Sends ?? []) + (Refused, Answered) switch
             {
                 (not null, _) => $" (refused {Refused})",
                 (null, not null) => $" (answered {Answered})",
@@ -56,13 +47,7 @@ public static class Flows
     {
         public string Message { get; set; } = "";
         public List<string>? Fields { get; set; }
-    }
-
-    public sealed class Orphan
-    {
-        public string Anchor { get; set; } = "";
-        public string? Title { get; set; }
-        public string? Description { get; set; }
+        public List<string>? Answers { get; set; }
     }
 
     public static Doc Build(string service, IEnumerable<Run> runs)
@@ -70,7 +55,7 @@ public static class Flows
         var inputs = new SortedDictionary<string, Input>(StringComparer.Ordinal);
         var branches = new Dictionary<string, Dictionary<(string Sends, string Answer, string Refusal), Branch>>();
         var fields = new Dictionary<string, SortedSet<string>>();
-        var outputs = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var outputs = new SortedDictionary<string, (SortedSet<string> Fields, SortedSet<string> Answers)>(StringComparer.Ordinal);
         var received = new Dictionary<Branch, Shape>();
         var sentFields = new Dictionary<Branch, SortedDictionary<string, SortedSet<string>>>();
 
@@ -101,7 +86,12 @@ public static class Flows
                 }
                 else if (r.Dir == "out")
                 {
-                    Paths(r.Request, outputs.TryGetValue(message, out var shape) ? shape : outputs[message] = new(StringComparer.Ordinal));
+                    var output = outputs.TryGetValue(message, out var known) ? known : outputs[message] = (new(StringComparer.Ordinal), new(StringComparer.Ordinal));
+                    Paths(r.Request, output.Fields);
+                    if ((r.Error ?? r.Answered) is { } answer)
+                    {
+                        output.Answers.Add(answer);
+                    }
                     if (last >= 0 && Acting(r))
                     {
                         sent[last].Add(message);
@@ -136,7 +126,7 @@ public static class Flows
                 received[branch].Add(got);
                 foreach (var (to, carriedFields) in carried[i])
                 {
-                    var all = sentFields[branch].TryGetValue(to, out var known) ? known : sentFields[branch][to] = new(StringComparer.Ordinal);
+                    var all = sentFields[branch].TryGetValue(to, out var before) ? before : sentFields[branch][to] = new(StringComparer.Ordinal);
                     all.UnionWith(carriedFields);
                 }
             }
@@ -153,12 +143,17 @@ public static class Flows
                 var carried = sentFields[branch].Where(entry => entry.Value.Count > 0).ToList();
                 branch.Sent = carried.Count == 0 ? null : new(carried.ToDictionary(e => e.Key, e => e.Value.ToList()), StringComparer.Ordinal);
             }
-            input.Branches = [.. branches[message].Values.OrderBy(b => b.AnchorIn(input), StringComparer.Ordinal)];
+            input.Branches = [.. branches[message].Values.OrderBy(b => b.Spelled, StringComparer.Ordinal)];
             doc.Inputs.Add(input);
         }
         if (outputs.Count > 0)
         {
-            doc.Outputs = [.. outputs.Select(o => new Output { Message = o.Key, Fields = o.Value.Count > 0 ? [.. o.Value] : null })];
+            doc.Outputs = [.. outputs.Select(o => new Output
+            {
+                Message = o.Key,
+                Fields = o.Value.Fields.Count > 0 ? [.. o.Value.Fields] : null,
+                Answers = o.Value.Answers.Count > 0 ? [.. o.Value.Answers] : null,
+            })];
         }
         return doc;
     }
@@ -256,67 +251,6 @@ public static class Flows
         }
     }
 
-    public static Doc Reconcile(Doc? old, Doc fresh)
-    {
-        var prose = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        foreach (var input in old?.Inputs ?? [])
-        {
-            if (input.Description is not null)
-            {
-                prose[input.Anchor] = input.Description;
-            }
-            foreach (var branch in input.Branches.Where(b => b.Description is not null))
-            {
-                prose[branch.AnchorIn(input)] = branch.Description!;
-            }
-        }
-        var orphaned = new List<Orphan>();
-        foreach (var orphan in old?.Orphaned ?? [])
-        {
-            if (prose.ContainsKey(orphan.Anchor))
-            {
-                orphaned.Add(orphan);
-            }
-            else if (orphan.Description is not null)
-            {
-                prose[orphan.Anchor] = orphan.Description;
-            }
-        }
-        var used = new HashSet<string>();
-        foreach (var input in fresh.Inputs)
-        {
-            if (prose.TryGetValue(input.Anchor, out var description))
-            {
-                input.Description = description;
-                used.Add(input.Anchor);
-            }
-            foreach (var branch in input.Branches)
-            {
-                if (prose.TryGetValue(branch.AnchorIn(input), out var said))
-                {
-                    branch.Description = said;
-                    used.Add(branch.AnchorIn(input));
-                }
-            }
-        }
-        orphaned.AddRange(prose.Where(p => !used.Contains(p.Key)).Select(p => new Orphan { Anchor = p.Key, Description = p.Value }));
-        fresh.Orphaned = orphaned.Count > 0 ? orphaned : null;
-        return fresh;
-    }
-
-    public static Doc? Read(string file)
-    {
-        if (!File.Exists(file))
-        {
-            return null;
-        }
-        return new DeserializerBuilder()
-            .WithNamingConvention(LowerCaseNamingConvention.Instance)
-            .IgnoreUnmatchedProperties()
-            .Build()
-            .Deserialize<Doc?>(File.ReadAllText(file));
-    }
-
     public static string Encode(Doc doc) => Header + Yaml.Emit(new Mapping
     {
         { "specrig", doc.Specrig },
@@ -324,7 +258,6 @@ public static class Flows
         { "inputs", doc.Inputs.Select(input => new Mapping
             {
                 { "message", input.Message },
-                { "description", input.Description },
                 { "fields", input.Fields },
                 { "needs", Lists(input.Needs) },
                 { "branches", input.Branches.Select(branch => new Mapping
@@ -333,7 +266,6 @@ public static class Flows
                         { "sent", Lists(branch.Sent) },
                         { "answered", branch.Answered },
                         { "refused", branch.Refused },
-                        { "description", branch.Description },
                         { "cases", branch.Cases },
                     }).ToList() },
             }).ToList() },
@@ -341,12 +273,7 @@ public static class Flows
             {
                 { "message", output.Message },
                 { "fields", output.Fields },
-            }).ToList() },
-        { "orphaned", doc.Orphaned?.Select(orphan => new Mapping
-            {
-                { "anchor", orphan.Anchor },
-                { "title", orphan.Title },
-                { "description", orphan.Description },
+                { "answers", output.Answers },
             }).ToList() },
     });
 
@@ -364,21 +291,18 @@ public static class Flows
         return mapping;
     }
 
-    public static int Write(string file, string service, IEnumerable<Run> runs)
+    public static void Write(string file, string service, IEnumerable<Run> runs)
     {
-        var old = Read(file);
-        var fresh = Build(service, runs);
-        if (fresh.Inputs.Count == 0 && (old?.Inputs.Count ?? 0) == 0)
+        var doc = Build(service, runs);
+        if (doc.Inputs.Count == 0 && !File.Exists(file))
         {
-            return 0;
+            return;
         }
-        var merged = Reconcile(old, fresh);
-        var body = Encode(merged);
+        var body = Encode(doc);
         if (!File.Exists(file) || File.ReadAllText(file) != body)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllText(file, body);
         }
-        return merged.Orphaned?.Count ?? 0;
     }
 }

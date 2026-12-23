@@ -10,27 +10,9 @@ public class FlowsTests
     static Record Out(long seq, string name, string? body = null, string step = "Action") =>
         new(seq, "out", "http", name, step) { Request = body is null ? null : JsonNode.Parse(body) };
 
-    static Flows.Doc Doc(List<Flows.Input> inputs, List<Flows.Orphan>? orphaned = null) =>
-        new() { Service = "shop", Inputs = inputs, Orphaned = orphaned };
-
-    static Flows.Input Input(string message, string? description = null) =>
-        new() { Message = message, Description = description, Branches = [new() { Cases = ["shop.feature: The visitor sees the shop"] }] };
-
-    [Fact]
-    public void A_description_whose_input_is_gone_is_orphaned_and_comes_back_with_its_input()
-    {
-        var gone = Flows.Reconcile(Doc([Input("http GET /shop", "Витрина")]), Doc([]));
-        var orphan = Assert.Single(gone.Orphaned!);
-        Assert.Equal(("http GET /shop", "Витрина"), (orphan.Anchor, orphan.Description));
-
-        var back = Flows.Reconcile(gone, Doc([Input("http GET /shop")]));
-        Assert.Equal("Витрина", back.Inputs[0].Description);
-        Assert.Null(back.Orphaned);
-    }
-
     [Fact]
     public void The_record_says_first_that_it_is_specrigs() =>
-        Assert.Equal(["specrig: flows/2", "service: shop"], Flows.Encode(Flows.Build("shop", [])).Split('\n')[2..4]);
+        Assert.Equal(["specrig: flows/2", "service: shop"], Flows.Encode(Flows.Build("shop", [])).Split('\n')[1..3]);
 
     [Fact]
     public void Cases_that_sent_the_same_share_a_branch_and_a_refusal_is_a_branch_of_its_own()
@@ -94,25 +76,5 @@ public class FlowsTests
         Assert.Equal("http GET /orders/{id}", input.Message);
         Assert.Equal(["http GET /y"], input.Branches[0].Sends);
         Assert.Equal(["http GET /x", "http GET /y"], doc.Outputs!.Select(o => o.Message));
-    }
-
-    [Fact]
-    public void A_record_reads_back_as_it_was_written()
-    {
-        var doc = Flows.Build("shop",
-        [
-            new("orders.feature: one", [In(1, "GET /orders/{id}", """{"page": ["2"]}"""), Out(2, "POST /reminders", """{"order": 7}""")]),
-        ]);
-        doc.Inputs[0].Description = "Заказ: что осталось оплатить\n\nВторой абзац";
-        doc.Inputs[0].Branches[0].Description = "true";
-        var file = Path.GetTempFileName();
-
-        File.WriteAllText(file, Flows.Encode(doc));
-        var read = Flows.Read(file)!;
-
-        Assert.Equal(Flows.Encode(doc), Flows.Encode(read));
-        Assert.Equal("Заказ: что осталось оплатить\n\nВторой абзац", read.Inputs[0].Description);
-        Assert.Equal("true", read.Inputs[0].Branches[0].Description);
-        Assert.Equal(["order"], read.Inputs[0].Branches[0].Sent!["http POST /reminders"]);
     }
 }

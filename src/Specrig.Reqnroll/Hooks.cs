@@ -10,9 +10,12 @@ namespace Specrig;
 public sealed class Hooks(IObjectContainer container, ScenarioContext scenario, FeatureContext feature)
 {
     static readonly Lazy<Type> harness = new(FindHarness);
-    static readonly Lazy<Runs> runs = new(() => new Runs(new Features(Path.Combine(Rig.Tests, "feature")), Path.Combine(Rig.Tests, "flows.yaml")));
+    static readonly Lazy<Runs> runs = new(() => new Runs(new Features(Path.Combine(Rig.Tests, "feature")), Path.Combine(Broken.Directory ?? Rig.Tests, "flows.yaml")));
 
     Rig Current => (Rig)container.Resolve(harness.Value);
+
+    [BeforeTestRun]
+    public static void Begin() => Broken.Take();
 
     [BeforeStep]
     public async Task Act()

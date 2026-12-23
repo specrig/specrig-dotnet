@@ -198,6 +198,7 @@ public sealed class Backend : IStandIn
         var query = Parse(url.Query);
         var body = request.Content is null ? null : Json(await request.Content.ReadAsStringAsync(cancel));
         var call = trace.Begin();
+        (string? Error, string? Answered) outcome = (Answers.None, null);
         try
         {
             Waiting? waiting = null;
@@ -236,11 +237,13 @@ public sealed class Backend : IStandIn
                     trace.Released();
                 }
             }
-            return Fulfil(request, key, got);
+            var response = Fulfil(request, key, got);
+            outcome = Answers.Http((int)response.StatusCode, await response.Content.ReadAsByteArrayAsync(CancellationToken.None));
+            return response;
         }
         finally
         {
-            trace.End(call, "out", "http", contract?.Name(method, url.AbsolutePath) ?? key, body);
+            trace.End(call, "out", "http", contract?.Name(method, url.AbsolutePath) ?? key, body, outcome.Error, outcome.Answered);
         }
     }
 
